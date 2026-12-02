@@ -103,7 +103,7 @@
     {
       "name": "craft",
       "description": "Spec-driven development workshop with beads wisps and thin stories: park, debug, shape, and build",
-      "version": "3.2.1",
+      "version": "3.2.2",
       "author": {
         "name": "Krishnaswamy Subramanian"
       },
@@ -218,6 +218,26 @@
         "codebase-memory",
         "tdd",
         "semantic-search"
+      ]
+    },
+    {
+      "name": "gate",
+      "description": "Trunk-based local pre-push quality and security gate: deterministic checks plus parallel fresh-context threat-model, logic, hygiene, and doc-sync review with optional repo rules and superior-model escalation",
+      "version": "1.0.0",
+      "author": {
+        "name": "Krishnaswamy Subramanian"
+      },
+      "source": "./dist/claude-code/plugins/gate",
+      "category": "workflow",
+      "tags": [
+        "review",
+        "gate",
+        "trunk",
+        "security",
+        "threat-model",
+        "pre-push",
+        "quality",
+        "greptile"
       ]
     }
   ]

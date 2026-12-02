@@ -1,0 +1,5 @@
+{
+  "name": "gate",
+  "version": "1.0.0",
+  "description": "Trunk-based local pre-push quality and security gate: deterministic checks plus parallel fresh-context threat-model, logic, hygiene, and doc-sync review with optional repo rules and superior-model escalation"
+}

@@ -30,4 +30,5 @@ Pick, plan just-in-time, execute, refactor-scan, and commit stories across `stat
    - **Scan + Ponytail**: Run `/refactor-scan --scope diff --base "$STORY_BASE_SHA"` stopping after candidate check (suppress `refactor-validator` `bd create`; fallback: inspect `git diff "$STORY_BASE_SHA"..HEAD`). Filter candidates with `ponytail:ponytail` (drop YAGNI abstractions; keep real deduplication/simplifications).
    - **Fix or Park**: Ask user to **Fix now** (apply with `ponytail:ponytail`, test, and commit via `/commit-tools-commit`) or **Park** (`/craft-park` as wisps with `discovered-from:<id>`).
    - **Polish Commits**: Run `/commit-tools-review-commits --base "$STORY_BASE_SHA"` in-branch Steps 1–7 only (suppress Merge to Main, Tag, and branch/worktree deletion; fallback: `git rebase -i "$STORY_BASE_SHA"`).
+   - **Pre-Push Gate (optional)**: Before pushing or opening a PR, if `gate` is installed, run `/gate-check` to catch security, caller-impact, hygiene, and doc-sync issues locally in one pass.
    - Run `bd close <id> --reason "Completed"`, update newly unblocked `bd ready` stories to `status=ready`, and loop to Step 2 if building an Epic.

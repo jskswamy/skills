@@ -1,0 +1,51 @@
+{
+  "skills": [
+    {
+      "id": "gate-check",
+      "name": "gate-check",
+      "description": "Use when vetting changes before pushing commits to trunk or opening a PR (\"gate check\", \"vet my changes\", \"pre-push review\", \"local threat model\", \"run gate before pushing\"); runs deterministic checks and parallel fresh-context security, logic, hygiene, and doc-sync reviewers.",
+      "path": "skills/check/SKILL.md"
+    },
+    {
+      "id": "gate-setup",
+      "name": "gate-setup",
+      "description": "Use when scaffolding or updating optional repo-local gate rules (\"gate setup\", \"configure gate\", \"create .gate.md\", \"add custom gate reviewer\"); interviews for verification commands, trust boundaries, doc-sync pairs, and optional custom reviewers.",
+      "path": "skills/setup/SKILL.md",
+      "autoinvoke": false
+    }
+  ],
+  "commands": [
+    {
+      "name": "gate-check",
+      "description": "Local pre-push quality and security gate. [--base <ref>] [--staged|--working] [--model <name>] [--config <path>]",
+      "path": "runtime/opencode/commands/gate-check.md"
+    },
+    {
+      "name": "gate-setup",
+      "description": "Scaffold optional repo-local gate rules (.gate.md or .greptile/). [--format gate|greptile]",
+      "path": "runtime/opencode/commands/gate-setup.md"
+    }
+  ],
+  "agents": [
+    {
+      "id": "gate-threat-modeler",
+      "description": "Read-only adversarial security reviewer for the gate plugin. Traces untrusted inputs to sinks, flags unvalidated boundaries, and scores threat risk.",
+      "path": "opencode-agents/gate-threat-modeler.md"
+    },
+    {
+      "id": "gate-logic-reviewer",
+      "description": "Read-only correctness and caller-impact reviewer for the gate plugin. Traces callers outside the diff, edge cases, failure paths, and risky untested code.",
+      "path": "opencode-agents/gate-logic-reviewer.md"
+    },
+    {
+      "id": "gate-hygiene-reviewer",
+      "description": "Read-only operational and structural hygiene reviewer for the gate plugin. Flags dead code, missed reuse, split-brain logic, resource leaks, and flaky tests.",
+      "path": "opencode-agents/gate-hygiene-reviewer.md"
+    },
+    {
+      "id": "gate-doc-auditor",
+      "description": "Read-only documentation and schema sync auditor for the gate plugin. Flags missing, wrong, stale, or misleading docs against modified interfaces.",
+      "path": "opencode-agents/gate-doc-auditor.md"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  ".claude-plugin/marketplace.json": "adb1ba4cb85ad1db1836bbcd19bebf2743cc0e526ac779b9ba39774c646666ab",
+  ".claude-plugin/marketplace.json": "109e35a9467f811f7b094f36477b2c6b919eaa6a40b7282381dd221a0c550e97",
   "dist/claude-code/plugins/bivouac/.claude-plugin/plugin.json": "f5ffa36acfa129f14b612b0e3c0b25bc0275ad09529ff358d260042655a5e6b8",
   "dist/claude-code/plugins/bivouac/README.md": "c8a378511baaf9eb190f4e7b6e4a1f13befe31edfc1c257865125a98750143f0",
   "dist/claude-code/plugins/bivouac/skills/session/SKILL.md": "74483d0627fc9f7abc11e6d91ef2520965e9a6dfa3cd2ab657e907c9beacd142",
@@ -141,7 +141,7 @@
   "dist/claude-code/plugins/commit-tools/skills/validate-commits/references/style-check.md": "abc46bcc123ce197322c596e77e6cb4e6ac8bf926a1f5d6f5c2722fc408925dc",
   "dist/claude-code/plugins/commit-tools/styles/classic.md": "c90a2a1d8d6f71b77b131b68e0a9b692da79a57654c132de69ffc20a500f645a",
   "dist/claude-code/plugins/commit-tools/styles/conventional.md": "3bb03cd778314de9ff84c4ee7d4ab9360cf54817d70e3a1feb77a7be56c822a5",
-  "dist/claude-code/plugins/craft/.claude-plugin/plugin.json": "eb9ca871aff54f03a5b7579f37ea035c1fd80b20ae4955e49eafe83add96daac",
+  "dist/claude-code/plugins/craft/.claude-plugin/plugin.json": "ffe7ed932334cafeef7611c6f5cd160a6676d870ad38ff4e6e4ba7284f682307",
   "dist/claude-code/plugins/craft/README.md": "d2ef9c9254a17b86fa7587c276ac6fc07792510c006207eb440654ded1458773",
   "dist/claude-code/plugins/craft/agents/issue-writer.md": "b1a80e887ad0bec9da88d85ef343143975acfb28a47bc7ddbe68ae247c808ff1",
   "dist/claude-code/plugins/craft/hooks/hooks.json": "b4e2575a70cac98a647b82a81e963b5ae140926f32a7777afc2e247c80f2e4d7",
