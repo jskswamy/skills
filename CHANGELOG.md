@@ -2,6 +2,63 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.8.0] - 2026-12-02
+
+### Added
+
+- Add gate plugin design specification
+
+Document the architecture, security invariants, optional rule overlay
+contract, and cross-harness dispatch design for the local pre-push
+quality and security gate plugin.
+- Add four read-only gate reviewer agents
+
+Author the language-agnostic threat-modeler, logic-reviewer,
+hygiene-reviewer, and doc-auditor agents with strict read-only tool
+limits, canonical output schemas, and MCP-first codebase transport
+verified by the build transport test suite.
+- Add gate check skill and register plugin
+
+Implement the zero-config pre-push quality and security gate skill with
+Phase 0 guards, optional Greptile and .gate.md overlays, custom reviewer
+containment, Tier 1/2/3 dispatch with dynamic model escalation, and
+coupled confidence scoring. Register the gate plugin across all seven
+harnesses with README, contract tests, and updated Claude snapshots.
+- Add hidden gate setup scaffolder skill
+
+Implement the disable-model-invocation setup skill and canonical
+templates for optional .gate.md (built-in reviewer overrides and custom
+additional reviewers) and .greptile/ scaffolding. Register gate/setup
+in registry.json, update plugin documentation, and verify hidden-skill
+harness behavior across all seven adapters.
+
+### Other
+
+- Recommend gate check in craft build and docs
+
+Add an optional pre-push gate check recommendation to craft:build Step
+8, regenerate the README capability reference, document gate invocation
+forms in docs/command-skill-map.md, add cross-harness reference rewrite
+coverage, and refresh the Claude snapshot.
+- Harden gate security guards and docs
+
+Address pre-push review findings: scope secret content exclusions to
+untracked data files while blocking committed secrets, canonicalize
+--config and load rule configs before Phase 0, check dirty_files and
+rule deletions across all scopes, enforce realpath containment on all
+repo rule files, use per-run nonce prompt fences, tighten Tier 2
+fallback and test coverage, and fix Codex README table rewriting.
+- Block escaping config symlinks and sync spec
+
+Inspect lexical --config paths against the repo root before realpath
+so in-repo escaping symlinks cannot be misclassified as trusted
+external configs, skip working-mode pre-commit when deletion-only diffs
+yield no files, anchor gate test regexes, and sync the design spec.
+- Release v3.8.0
+
+Add new gate plugin at 1.0.0 and bump craft 3.2.1 -> 3.2.2.
+Write every harness's output via npm run build:release and update
+the Claude snapshot fixture.
 ## [3.7.0] - 2026-11-25
 
 ### Added
@@ -30,7 +87,7 @@ now.
 
 The skill is registered in registry.json with a trigger eval, and
 it shares the freshness and share references with the other
-codebase skills.
+codebase skills. by @jskswamy
 - Add codebase tour skill
 
 Someone new to a repo or an area needs to know what to read and in
@@ -46,7 +103,7 @@ from ask, which answers specific questions.
 
 The skill is registered in registry.json with a trigger eval, and
 the picker-line skill counts are bumped. It shares the freshness and
-share references with the other codebase skills.
+share references with the other codebase skills. by @jskswamy
 - Add codebase domain skill
 
 Both people making changes and people learning a codebase need to
@@ -66,7 +123,7 @@ which covers behaviour corridors, and from graph.
 
 The skill is registered in registry.json with a trigger eval, and
 the picker counts are bumped. It shares the freshness and share
-references with the other codebase skills.
+references with the other codebase skills. by @jskswamy
 - Add codebase hotspots skill
 
 An agent or person about to change code needs to know how careful to
@@ -86,7 +143,7 @@ diff, and from dead-code.
 
 The skill is registered in registry.json with a trigger eval, and
 the picker counts are bumped. It shares the freshness and share
-references with the other codebase skills.
+references with the other codebase skills. by @jskswamy
 - Add codebase dead-code skill
 
 An agent making changes should know what it can delete instead of
@@ -105,7 +162,14 @@ issue instead.
 
 The skill is registered in registry.json with a trigger eval, and
 the picker counts are bumped. It shares the freshness and share
-references with the other codebase skills.
+references with the other codebase skills. by @jskswamy
+
+### Changed
+
+- Update CHANGELOG and README for v3.7.0
+
+Document all changes included in the v3.7.0 release.
+Regenerate plugins section in README from registry.json. by @jskswamy
 
 ### Fixed
 
@@ -134,7 +198,7 @@ rule as passing when neither was true.
 - dead-code searches hidden folders (rg --hidden), where config wires
   code by name, and counts only non-test inbound edges, so
   test-only symbols are reported as unsure. It says when results hit
-  the 200 limit.
+  the 200 limit. by @jskswamy
 
 ### Other
 
@@ -162,7 +226,7 @@ settings and are never written to.
 The procedure lives in an identical references/freshness.md in each
 skill, because every skill folder ships on its own and the ask and
 explore SKILL.md files are near Codex's 8,000-byte limit. A test
-checks that the copies match.
+checks that the copies match. by @jskswamy
 - Offer a shareable copy of codebase results
 
 Users and agents need to hand codebase results on to other people.
@@ -182,7 +246,7 @@ skill. The explore and index skills never make it.
 The procedure lives in an identical references/share.md in each
 skill, because every skill folder ships on its own. A test checks
 that the copies match, and the Claude snapshot fixture is
-regenerated.
+regenerated. by @jskswamy
 - Route agents to the new codebase skills
 
 With 12 codebase skills, similar ones could be picked wrongly. The
@@ -200,11 +264,11 @@ snapshot offer, when ARCHITECTURE.md has a codebase-rules block.
 The README documents the new skills, the rules format, the
 always-current freshness rules, the new settings fields and the
 shareable snapshot. Tests run the hooks with a stub binary and check
-their output.
+their output. by @jskswamy
 - Release v3.7.0
 
 Bump plugin versions: devenv 2.3.1 → 2.4.0, codebase 1.4.1 → 1.5.0.
-Write every harness's output via npm run build:release.
+Write every harness's output via npm run build:release. by @jskswamy
 
 ### Removed
 
@@ -212,7 +276,7 @@ Write every harness's output via npm run build:release.
 
 Drop templates/devenv/.mcp.json and its registry entry so mcp-nixos is
 supplied by a global or 1mcp server rather than spawned per session via
-legacy nix-shell inside agent sandboxes.
+legacy nix-shell inside agent sandboxes. by @jskswamy
 ## [3.6.1] - 2026-11-24
 
 ### Changed
@@ -4689,6 +4753,7 @@ as a dependency.
 ### Removed
 
 - Remove welcome message from shell hook by @jskswamy
+[3.8.0]: https://github.com/jskswamy/skills/compare/v3.7.0..v3.8.0
 [3.7.0]: https://github.com/jskswamy/skills/compare/v3.6.1..v3.7.0
 [3.6.1]: https://github.com/jskswamy/skills/compare/v3.6.0..v3.6.1
 [3.6.0]: https://github.com/jskswamy/skills/compare/v3.5.0..v3.6.0
