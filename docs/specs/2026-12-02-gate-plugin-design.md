@@ -150,10 +150,10 @@ Add to `registry.json` under `plugins`:
 
 ```mermaid
 flowchart TD
-    A["/gate:check invoked"] --> B["Step 1: Resolve Diff Scope & Changed Files<br/>(--staged / --working / --base / upstream / origin/HEAD / main)"]
-    B --> C["Step 2: Phase 0 Deterministic Gate<br/>(untrusted-source guard, pre-commit, allowlisted tests, full snapshot check)"]
+    A["/gate:check invoked"] --> B["Step 1: Scope, Changed/Dirty Files & Optional Rules<br/>(--staged / --working / --base / upstream / origin/HEAD / main; optional .greptile/ + .gate.md)"]
+    B --> C["Step 2: Phase 0 Deterministic Gate<br/>(untrusted-source guard on changed U dirty, pre-commit, baseline/allowlisted tests, snapshot)"]
     C -->|fails or mutates tree| D["Stop fast and report exact failure / mutation"]
-    C -->|passes or skipped| E["Step 3: Load Optional Rules & Codebase Transport<br/>(zero-config defaults + optional .greptile/ + .gate.md; MCP -> CLI -> rg + read-only freshness)"]
+    C -->|passes or skipped| E["Step 3: Codebase Transport & Index Freshness<br/>(MCP -> CLI -> rg + read-only freshness)"]
     E --> F{"Step 4: Subagent tier?<br/>(Tier 1 registered / Tier 2 generic / Tier 3 inline)"}
     F -->|Tier 1 or 2| G["Step 4b: Model Selection<br/>(--model or auto-escalate if higher tier exposed; else announce & inherit)"]
     G --> H["Step 5a: Parallel Fresh-Context Subagents<br/>(built-in + custom reviewers; pre/post full workspace snapshot)"]
@@ -180,7 +180,7 @@ flowchart TD
    - `.greptile/rules.md`: passed as additive repo rules to all reviewers.
    - `.greptile/skills/*.md`: routed deterministically by filename: `*threat*` or `*sec*` → `gate:threat-modeler`; `*doc*` → `gate:doc-auditor`; all other skill files → `gate:logic-reviewer` and `gate:hygiene-reviewer` — **unless** explicitly referenced as a custom reviewer's `rubric` in `.gate.md` (in which case default routing for that file is suppressed).
 3. **Optional `.gate.md` (or `--config <path>`):**
-   - `--config <path>` **replaces** repo-root `.gate.md` while still coexisting with `.greptile/`. Verify `<path>` is a readable regular file (fail fast if missing/unreadable) and canonicalize via realpath: if inside repo root, normalize to a repo-root-relative POSIX path for diff/baseline checks; if outside repo root, treat as a user-trusted external config (skip git baseline tampering check, confirm `## Verification Commands` before execution, and resolve any `rubric:` paths strictly within the repo root).
+   - `--config <path>` **replaces** repo-root `.gate.md` while still coexisting with `.greptile/`. Inspect the un-dereferenced lexical `--config <path>` against `git rev-parse --show-toplevel` **before** `realpath`: if the lexical path lies inside repo root (or traverses an in-repo symlink) while `realpath` resolves outside repo root, reject as an escaping in-repo symlink (never read target, warn, trigger `gate:threat-modeler`, enforce baseline from `git show <ref>:<in-repo-rel-path>`); if both lie inside repo root, verify readable regular non-binary file `<= 16 KB` and normalize to repo-root-relative POSIX path; if both lie outside repo root, verify readable regular non-binary file `<= 16 KB`, skip git baseline tampering check, always confirm `## Verification Commands` before execution, and resolve any `rubric:` paths strictly within the repo root.
    - Coexists with `.greptile/` (never shadows `.greptile/` rules; instead supplements gate-specific settings, reviewer overrides, and custom reviewers).
    - Canonical Markdown sections (every section is optional):
      - `## Verification Commands` — fenced or bulleted shell commands that **override** auto-discovered ecosystem test commands for Phase 0 (still respecting `--skip-local-checks` and the untrusted-diff confirmation guard).
@@ -208,12 +208,13 @@ flowchart TD
      - `## Doc-Sync Pairs` — `code-glob -> doc-path` mappings (one per bullet) appending to `gate:doc-auditor` triggers and passed to it.
      - `## Review Rules` — additive repo-specific conventions passed to reviewers.
      - `## Ignore Patterns` — path globs (merged with `.greptile/` `ignorePatterns`) excluded from diff inlining and `logic-reviewer` / `hygiene-reviewer` / `doc-auditor` review noise. **`Ignore Patterns` never excludes paths from `threat-modeler` trigger evaluation or inspection.**
-4. **Rule-tampering & untrusted-data security invariants:**
-   - Repo rules and custom rubrics are **strictly additive** and wrapped in an explicit untrusted-data fence in reviewer prompts stating that repo rules cannot weaken built-in threat-model invariants (`Validated? no` → `Must fix`), read-only constraints, workspace-integrity checks, or confidence-score caps.
-   - Match `.greptile/**`, `greptile.json`, `.gate.md`, normalized in-repo `--config`, and referenced custom `rubric` files against `changed_files` (including untracked files) in **all** scopes:
-     - Surface any rule/config/rubric modification explicitly in the report and unconditionally trigger `gate:threat-modeler`.
-     - Load baseline rules from `<base>` (`git show <base>:<repo-rel-path>`) in commit-scoped runs and from `HEAD` (`git show HEAD:<repo-rel-path>`) in `--working`, `--staged`, and default-working runs.
-     - If a modified/added rule, config, or rubric file does not exist at the baseline `<ref>` (e.g., newly created via `/gate:setup`), treat its baseline as empty (zero-config defaults) for the review pass, note it in the report, and pass its diff to `gate:threat-modeler`.
+4. **File containment, rule-tampering & untrusted-data security invariants:**
+   - Before reading `.gate.md`, `greptile.json`, any file under `.greptile/`, or any custom `rubric:` file from disk, canonicalize via `realpath` and enforce strict containment inside `git rev-parse --show-toplevel` (rejecting escaping symlinks, directories, binaries, and files `> 16 KB`; escaping symlinks emit an explicit warning and unconditionally trigger `gate:threat-modeler`).
+   - Repo rules and custom rubrics are **strictly additive** and wrapped in a per-run randomized nonce fence (`<repo-rules-<nonce>>...</repo-rules-<nonce>>`, escaping/stripping any literal `</repo-rules` substring) stating that repo rules cannot weaken built-in threat-model invariants (`Validated? no` → `Must fix`), read-only constraints, workspace-integrity checks, or confidence-score caps.
+   - Match `.greptile/**`, `greptile.json`, `.gate.md`, normalized in-repo `--config`, and referenced custom `rubric` files against the union of `changed_files` (including `D` deletions) **and** `git status --porcelain -uall` in **all** scopes:
+     - Surface any modified, added, or deleted rule/config/rubric file explicitly in the report and unconditionally trigger `gate:threat-modeler`.
+     - Load baseline rules from `<base>` (`git show <base>:<repo-rel-path>`) in commit-scoped runs and from `HEAD` (`git show HEAD:<repo-rel-path>`) in `--working`, `--staged`, and default-working runs (restoring and enforcing baseline policy on deletions and dirty working-tree edits).
+     - If a newly added/untracked rule, config, or rubric file does not exist at the baseline `<ref>` (e.g., newly created via `/gate:setup`), treat its baseline as empty (zero-config defaults) for the review pass, note it in the report, and pass its diff to `gate:threat-modeler`.
 
 ---
 
@@ -236,7 +237,7 @@ metadata:
 **Size budget (`<= 7,000` bytes target, `<= 8,000` bytes hard cap across all 7 harnesses):**
 - Keep `## Codebase Transport` (full ~600-byte canonical block required by `tests/build/codebase-transport.test.mjs`), argument table, core workflow steps, security guards, dispatch tier & model selection, and trigger summary inline in `SKILL.md`.
 - Place verbose conditional details in three linked references under `skills/gate/check/references/`:
-  1. `references/config-and-rules.md` — Read only when `.greptile/`, `greptile.json`, `.gate.md`, or `--config <path>` is present; holds exact `.gate.md` / `.greptile/` parsing, custom reviewer validation, and baseline rule-loading rules (Section 5).
+  1. `references/config-and-rules.md` — Read in Step 1 (before Step 2 Phase 0) whenever `.greptile/**`, `greptile.json`, `.gate.md`, or `--config <path>` exists on disk **or** appears in `changed_files` (including `D` deletions) / `dirty_files`; holds exact `.gate.md` / `.greptile/` parsing, containment, custom reviewer validation, and baseline rule-loading rules (Section 5).
   2. `references/scoring-and-report.md` — Deduplication merge precedence, evidence floor, `intrinsic_confidence` rubric, coupled confidence formula, strict `Verdict` precedence, and consolidated report template.
   3. `references/inline-fallback.md` — Condensed four-lens rubrics + custom-reviewer execution contract preserving identical output sections, `Validated? no` invariant, repo rule loading, and `codebase_transport` behavior for Tier 2 (generic subagent) and Tier 3 (inline) harnesses.
 
@@ -250,9 +251,10 @@ metadata:
      - `--working`: `git diff HEAD` plus untracked non-ignored files (`git ls-files --others --exclude-standard`).
      - `--base <ref>`: `git diff <ref>...HEAD` (warn if working tree has uncommitted changes).
      - Default (no scope flag): resolve base in order `@{u}` → `git symbolic-ref --short refs/remotes/origin/HEAD` → `origin/main` → `main` → `master`. If a base is found and `HEAD` has commits ahead of it (`git rev-list --count <base>..HEAD > 0`), review `git diff <base>...HEAD` (warn if working tree is dirty). If `HEAD` has commits on an unpushed branch with no detectable base branch, prompt the user for `<base>` (never silently fall through to an empty `git diff HEAD`). If `HEAD` has `0` unpushed commits, review `git diff HEAD` plus untracked non-ignored files.
-   - Build a unified `changed_files` list using `git -c core.quotepath=false diff --name-status ...` merged with untracked non-ignored files (in `--working`/default-working mode).
-   - For untracked files, exclude binary files, oversized files (`> 100 KB`), and secret-pattern filenames (`.env`, `.env.*`, `*.pem`, `*.key`, `*credentials*`, `*secret*`) from reviewer content passing, emitting an explicit warning for each excluded file.
-   - If both the diff and `changed_files` are empty, print `"Nothing to review"` and exit cleanly.
+   - Build a unified `changed_files` list using `git -c core.quotepath=false diff --name-status ...` merged with untracked non-ignored files (in `--working`/default-working mode). Never drop tracked source files from `changed_files`.
+   - For **untracked** files only, exclude binary files, oversized files (`> 100 KB`), and secret data files (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `*credentials*.json`, `*secret*.{yaml,yml}`) from reviewer content passing, emitting an explicit warning for each excluded file. For tracked/staged/committed secret data files, omit raw contents, retain metadata-only paths for `gate:threat-modeler`, and emit a blocking `Must fix` finding.
+   - If both the tracked diff and untracked files are empty, print `"Nothing to review"` and exit cleanly.
+   - Capture `dirty_files` from `git status --porcelain -uall`. If `.greptile/**`, `greptile.json`, `.gate.md`, or `--config <path>` exists on disk **or** appears in `changed_files` (including `D` deletions) / `dirty_files`, read `references/config-and-rules.md` and follow Section 5 before Step 2. Otherwise proceed zero-config.
 
 2. **Step 2 — Phase 0 Deterministic Checks (Fail Fast):**
    - Skip only if `--skip-local-checks` is passed (which caps final confidence at `<= 4`).
@@ -262,13 +264,12 @@ metadata:
        - In `--staged` mode: run bare `pre-commit run` (operates on the staged index).
        - In commit scope (`--base` / default commits): run `pre-commit run --from-ref <base> --to-ref HEAD`.
        - In `--working` / default-working mode: collect existing modified + untracked files (`--diff-filter=ACMR` merged with untracked) and run `pre-commit run --files <existing-files>` (skip if none exist).
-     - Verification commands: if `.gate.md` / `--config` defines `## Verification Commands`, use those; otherwise use the safe 4-file ecosystem table (first match in order: `go.mod` → `go test ./...`, `package.json` → `npm test`, `Cargo.toml` → `cargo test`, `pyproject.toml` → `pytest`). Never auto-execute release, deploy, watch, or DB-reset targets; apply a 5-minute per-command timeout.
-   - **Untrusted-source confirmation guard:** If any command-source file (`.gate.md`, `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) was modified in `changed_files` (or `--config` is external with `## Verification Commands`), print the exact commands and ask the user to confirm before executing Phase 0. If the user declines: skip Phase 0, record `"Phase 0 skipped (user declined modified command sources)"` in `Coverage`, and cap `intrinsic_confidence <= 4` (or abort if the user asks to stop).
+     - Verification commands: if resolved baseline `.gate.md` / `--config` defines `## Verification Commands`, use those; otherwise use the safe 4-file ecosystem table (first match in order: `go.mod` → `go test ./...`, `package.json` → `npm test`, `Cargo.toml` → `cargo test`, `pyproject.toml` → `pytest`). Never auto-execute release, deploy, watch, or DB-reset targets; apply a 5-minute per-command timeout.
+   - **Untrusted-source confirmation guard:** If any command-source file (`.gate.md`, normalized `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) is in the union of `changed_files` and `dirty_files` across **all** scopes (or external `--config` has `## Verification Commands`), print the exact commands and ask the user to confirm before executing Phase 0. If the user declines: skip Phase 0, record `"Phase 0 skipped (user declined modified command sources)"` in `Coverage`, and cap `intrinsic_confidence <= 4` (or abort if the user asks to stop).
    - If any command fails, stop immediately and report the exact failing command and output.
    - Compare post-Phase-0 full workspace snapshot against pre-Phase-0; if Phase 0 mutated workspace files (e.g., auto-formatters), stop and alert the user so they can inspect/stage changes before re-running.
 
-3. **Step 3 — Load Optional Repo Rules & Resolve `## Codebase Transport`:**
-   - If `.greptile/`, `greptile.json`, `.gate.md`, or `--config <path>` exists, read `references/config-and-rules.md` and follow Section 5 (including baseline rule loading & untrusted-data framing). Otherwise proceed zero-config.
+3. **Step 3 — Resolve `## Codebase Transport` & Index Freshness:**
    - Execute the inline `## Codebase Transport` block:
      - Prefer MCP first (`list_projects`, matching strictly where `root_path` equals `git rev-parse --show-toplevel`, never by directory basename alone).
      - If MCP tools are absent or unreachable, automatically try CLI without asking (`command -v codebase-memory-mcp`, `codebase-memory-mcp cli --json list_projects`; inspect `isError` and read `content[]` text).

@@ -22,10 +22,11 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /--staged.*--working.*--base/i);
   assert.match(bundle, /origin\/HEAD/);
   assert.match(bundle, /unborn|rev-parse --verify HEAD/i);
-  assert.match(bundle, /--diff-filter=ACMR/);
+  assert.match(bundle, /--diff-filter=ACMR.*skip if empty/i);
   assert.match(bundle, /pre-commit run\b/);
   assert.match(skill, /Never drop tracked source files/i);
   assert.match(skill, /tracked\/staged\/committed secret data files.*Must fix/i);
+  assert.match(bundle, /lexical.*--config[\s\S]*escaping in-repo symlink/i);
 
   // Config canonicalization and rule loading happen BEFORE Step 2 Phase 0
   const configLoadIdx = skill.indexOf("references/config-and-rules.md");
@@ -55,7 +56,7 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /git show <base>:|git show HEAD:/);
   assert.match(bundle, /realpath/i);
   assert.match(bundle, /16 KB/);
-  assert.match(bundle, /<= 4|at most 4/i);
+  assert.match(bundle, /custom reviewers.*<= 4|<= 4.*custom reviewers/i);
   assert.match(bundle, /<repo-rules-<nonce>>/);
   assert.match(bundle, /threat-modeler.*auto.*always/i);
 
@@ -70,7 +71,7 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /INCOMPLETE COVERAGE/);
   assert.match(bundle, /NEEDS FIXES/);
   assert.match(bundle, /READY WITH NOTES/);
-  assert.match(bundle, /\bREADY\b/);
+  assert.match(bundle, /\*\*`READY`\*\*/);
   assert.match(bundle, /merge-base/);
 });
 

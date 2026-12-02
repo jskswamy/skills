@@ -17,9 +17,10 @@ Before reading `.gate.md`, `greptile.json`, any file under `.greptile/`, or any 
 - **`.gate.md` or `--config <path>` (optional local config):**
   - Coexists with `.greptile/` without shadowing Greptile's shared rules.
   - `--config <path>` replaces repo-root `.gate.md` (still coexisting with `.greptile/`).
-  - Canonicalize `--config <path>` via `realpath` in Step 1.1:
-    - If inside `git rev-parse --show-toplevel`, normalize to a repo-root-relative POSIX path for `changed_files`, `git status`, and `git show` baseline checks (subject to the `<= 16 KB` non-binary check above).
-    - If outside the repo root, treat as a user-trusted external config: skip git baseline tampering checks, always confirm `## Verification Commands` before execution, and resolve any `rubric:` paths strictly inside the repo root.
+  - Inspect the un-dereferenced lexical `--config <path>` (resolved against `cwd` and repo root `realpath`, including symlink components) **before** classifying as external in Step 1.1:
+    - If the lexical path lies inside `git rev-parse --show-toplevel` (or traverses an in-repo symlink) while its `realpath` resolves outside the repo root, reject it as an escaping in-repo symlink (never read the target, warn explicitly, unconditionally trigger `gate:threat-modeler`, and enforce baseline from `git show <ref>:<in-repo-rel-path>`).
+    - If both lexical path and `realpath` lie inside `git rev-parse --show-toplevel`, normalize to a repo-root-relative POSIX path for `changed_files`, `git status`, and `git show` baseline checks (subject to regular-file, non-binary, `<= 16 KB` validation).
+    - If both lexical path and `realpath` lie outside the repo root, treat as a user-trusted external config: enforce regular-file, non-binary, `<= 16 KB` validation, skip git baseline tampering checks, always confirm `## Verification Commands` before execution, and resolve any `rubric:` paths strictly inside the repo root.
 
 ## Canonical `.gate.md` Sections (All Optional)
 

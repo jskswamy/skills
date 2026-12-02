@@ -32,7 +32,7 @@ Set `codebase_transport` to `mcp`, `cli`, or `none` (fall back to `rg`/`Read`). 
 
 ### Step 1: Scope, Changed Files and Optional Config
 
-1. Reject conflicting scope flags (`--staged`, `--working`, `--base`). If `--config <path>` is passed, verify readable regular file and canonicalize via `realpath` against `git rev-parse --show-toplevel` (repo-root-relative POSIX path, or external).
+1. Reject conflicting scope flags (`--staged`, `--working`, `--base`). If `--config <path>` is passed, check lexical path against `git rev-parse --show-toplevel` **before** `realpath` (if lexical path is in-repo or traverses an in-repo symlink while `realpath` escapes repo root, reject as escaping symlink -> warn, trigger `gate:threat-modeler`, enforce baseline); else verify readable regular non-binary file `<= 16 KB` and normalize in-repo paths to repo-root-relative POSIX paths (or mark external).
 2. On unborn `HEAD` (`git rev-parse --verify HEAD` fails), review `git diff --cached` + untracked non-ignored files.
 3. Resolve scope: `--staged` (`git diff --cached`; warn if `git diff --quiet` fails since commands/reads see working tree); `--working` (`git diff HEAD` + untracked); `--base <ref>` (`git diff <ref>...HEAD`, warn if dirty); default (`@{u}` -> `git symbolic-ref --short refs/remotes/origin/HEAD` -> `origin/main` -> `main` -> `master`; commits ahead -> `<base>...HEAD` + dirty warn; unpushed commits with no base -> ask `<base>`; 0 unpushed -> `git diff HEAD` + untracked).
 4. Build `changed_files` from `git -c core.quotepath=false diff --name-status ...` + untracked (working modes). Never drop tracked source files. For **untracked** files only, exclude binaries, `> 100 KB`, and secret data (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `*credentials*.json`, `*secret*.{yaml,yml}`) from content passing with a warning. For tracked/staged/committed secret data files, omit raw contents, keep metadata for `gate:threat-modeler`, and emit a `Must fix` finding. Exit `"Nothing to review"` only if both tracked diff and untracked files are empty.
@@ -42,7 +42,7 @@ Set `codebase_transport` to `mcp`, `cli`, or `none` (fall back to `rg`/`Read`). 
 
 Skip only if `--skip-local-checks`. Snapshot `HEAD` (`UNBORN`), `git status --porcelain -uall`, `git diff`, `git diff --cached`, and untracked hashes before/after.
 
-1. **Pre-commit** (`.pre-commit-config.yaml` + `pre-commit` on `PATH`): `--staged` -> bare `pre-commit run`; commit -> `--from-ref <base> --to-ref HEAD`; working -> `--files` on `--diff-filter=ACMR` + untracked.
+1. **Pre-commit** (`.pre-commit-config.yaml` + `pre-commit` on `PATH`): `--staged` -> bare `pre-commit run`; commit -> `--from-ref <base> --to-ref HEAD`; working -> `--files` on `--diff-filter=ACMR` + untracked (skip if empty).
 2. **Tests:** Baseline `.gate.md`/`--config` `## Verification Commands`, else first match: `go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest` (none -> note in `Coverage`). Never auto-run release/deploy/watch/DB-reset; 5m timeout.
 3. **Untrusted-source guard:** If any command source (`.gate.md`, normalized `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) is in the union of `changed_files` and `dirty_files` across all scopes (or external `--config` has commands), print exact commands and ask to confirm before executing (declined -> skip Phase 0 with cap `<= 4`, or abort).
 4. Stop on failure or workspace mutation.

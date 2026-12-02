@@ -44,7 +44,7 @@ test("commit review only disables semantic analysis after both transports fail",
 
 test("gate dispatch carries transport to graph-using reviewers", async () => {
   const check = await readFile("skills/gate/check/SKILL.md", "utf8");
-  assert.match(check, /codebase_transport/);
+  assert.match(check, /### Step 5:[\s\S]*Pass bounded payload[\s\S]*codebase_transport/);
   for (const agentPath of [
     "agents/gate/threat-modeler.md",
     "agents/gate/logic-reviewer.md",
