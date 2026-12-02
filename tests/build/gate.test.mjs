@@ -1,14 +1,18 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
+import * as agentPlugins from "../../harnesses/agent-plugins/adapter.mjs";
 import * as antigravity from "../../harnesses/antigravity/adapter.mjs";
 import * as claudeCode from "../../harnesses/claude-code/adapter.mjs";
+import * as codex from "../../harnesses/codex/adapter.mjs";
 import * as omp from "../../harnesses/omp/adapter.mjs";
 import * as opencode from "../../harnesses/opencode/adapter.mjs";
 import * as pi from "../../harnesses/pi/adapter.mjs";
 import { withTempBuild } from "../../scripts/lib/adapters/index.mjs";
 import { loadRegistry } from "../../scripts/lib/registry.mjs";
+
+const exists = (p) => access(p).then(() => true, () => false);
 
 async function readSkillBundle(dir) {
   const refDir = join(dir, "references");
@@ -104,6 +108,58 @@ test("gate agent references rewrite cleanly across harnesses", async () => {
         assert.match(text, /gate-doc-auditor/, harness);
         assert.doesNotMatch(text, /gate:(?:threat-modeler|logic-reviewer|hygiene-reviewer|doc-auditor)/, harness);
       }
+    },
+  );
+});
+
+test("gate:setup enforces hidden frontmatter, 4-question interview, custom reviewers, and non-destructive merge", async () => {
+  const skill = await readFile("skills/gate/setup/SKILL.md", "utf8");
+  const bundle = await readSkillBundle("skills/gate/setup");
+
+  assert.match(skill, /^disable-model-invocation:\s*true$/m);
+  assert.match(skill, /references\/templates\.md/);
+  assert.match(bundle, /--format.*gate.*greptile/i);
+  assert.match(bundle, /Verification Commands/);
+  assert.match(bundle, /Trust Boundaries/);
+  assert.match(bundle, /Doc-Sync Pairs/);
+  assert.match(bundle, /### Built-in Reviewers/);
+  assert.match(bundle, /### Custom Reviewers/);
+  assert.match(bundle, /non-destructively|never overwrite/i);
+  assert.doesNotMatch(bundle, /^\s*agent:/m);
+});
+
+test("gate:setup hidden-skill behavior holds across all harnesses", async () => {
+  const registry = await loadRegistry("registry.json");
+  await withTempBuild(
+    { repoRoot: ".", registry, adapters: [claudeCode, antigravity, opencode, omp, pi, codex, agentPlugins] },
+    async ({ outRoot, report }) => {
+      assert.deepEqual(
+        report.errors().filter((e) => e.plugin === "gate"),
+        [],
+      );
+
+      // Codex writes agents/openai.yaml to disable implicit invocation
+      const codexYaml = await readFile(
+        join(outRoot, "dist/codex/plugins/gate/codex-skills/setup/agents/openai.yaml"),
+        "utf8",
+      );
+      assert.match(codexYaml, /allow_implicit_invocation:\s*false/);
+
+      // Pi and omp omit prompt/command wrappers for hidden skills
+      assert.equal(await exists(join(outRoot, "dist/pi/plugins/gate/prompts/gate-setup.md")), false);
+      assert.equal(await exists(join(outRoot, "dist/omp/plugins/gate/commands/setup.md")), false);
+
+      // OpenCode marks gate-setup autoinvoke: false
+      const resources = JSON.parse(await readFile(join(outRoot, "dist/opencode/plugins/gate/resources.json"), "utf8"));
+      const setupSkill = resources.skills.find((s) => s.id === "gate-setup");
+      assert.equal(setupSkill?.autoinvoke, false);
+
+      // Agent Plugins emits a degraded note because 1.0.0 cannot hide skills
+      assert.ok(
+        report
+          .entries
+          .some((e) => e.plugin === "gate" && e.harness === "agent-plugins" && e.resource === "setup" && e.status === "degraded"),
+      );
     },
   );
 });

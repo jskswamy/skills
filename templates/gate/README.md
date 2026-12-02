@@ -22,7 +22,9 @@ Trunk-based local pre-push and pre-merge quality and security gate for `jskswamy
 
 ## Optional Repository Overlays
 
-No config file is required. When present, `/gate:check` automatically layers:
+No config file is required. To scaffold or update optional repo-local rules interactively (including built-in reviewer overrides and custom additional reviewers), run `/gate:setup` (or `/skill:gate-setup` on Pi and omp; `$gate:setup` on Codex; `/gate-setup` on OpenCode).
+
+When present, `/gate:check` automatically layers:
 
 1. **`.greptile/` (and `greptile.json`, read-only):** Reuses existing Greptile `ignorePatterns`, `rules.md`, and `skills/*.md` (`*threat*`/`*sec*` -> `gate:threat-modeler`, `*doc*` -> `gate:doc-auditor`, others -> `gate:logic-reviewer` + `gate:hygiene-reviewer`) so local checks stay aligned with CI.
 2. **`.gate.md` (or `--config <path>`):** Coexists with `.greptile/` and optionally defines:
@@ -39,13 +41,13 @@ Modified rule/config files in the diff automatically trigger `gate:threat-modele
 
 | Harness | Invocation | Agent dispatch |
 |---|---|---|
-| Claude Code | `/gate:check` | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
-| Antigravity | `/gate:check` | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
-| OpenCode | `/gate-check` | Parallel native subagents (`gate-<role>`) |
-| omp | `/gate:check` | Parallel native subagents (`gate-<role>`) |
-| Codex | `$gate:check` | Generic fresh-context subagents (if available) or sequential inline lenses |
-| Pi | `/gate-check` | Sequential inline lenses (`references/inline-fallback.md`) |
-| Agent Plugins | Portable skill | Generic subagents (if supported by host) or sequential inline lenses |
+| Claude Code | `/gate:check`, `/gate:setup` | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
+| Antigravity | `/gate:check`, `/gate:setup` | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| OpenCode | `/gate-check`, `/gate-setup` | Parallel native subagents (`gate-<role>`) |
+| omp | `/gate:check`, `/skill:gate-setup` | Parallel native subagents (`gate-<role>`) |
+| Codex | `$gate:check`, `$gate:setup` | Generic fresh-context subagents (if available) or sequential inline lenses |
+| Pi | `/gate-check`, `/skill:gate-setup` | Sequential inline lenses (`references/inline-fallback.md`) |
+| Agent Plugins | Portable skills | Generic subagents (if supported by host) or sequential inline lenses |
 
 ## Relationship to Sibling Plugins
 
