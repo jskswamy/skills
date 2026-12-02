@@ -8,16 +8,14 @@ metadata:
 
 # Gate Check Skill
 
-Zero-config local pre-push and pre-merge quality and security gate. Requires no configuration files; layers optional `.greptile/` and `.gate.md` (or `--config <path>`) when present.
+Zero-config local pre-push/pre-merge quality and security gate. Requires no config files; layers optional `.greptile/` and `.gate.md` (or `--config <path>`) when present.
 
 ## Arguments
 
-- `--base <ref>`: Review `git diff <ref>...HEAD` (mutually exclusive with `--staged`, `--working`).
-- `--staged`: Review `git diff --cached` (mutually exclusive with `--working`, `--base`).
-- `--working`: Review `git diff HEAD` plus untracked non-ignored files.
-- `--skip-local-checks`: Skip Phase 0 checks (caps confidence `<= 4`).
-- `--model <name>`: Override reviewer subagent model when supported by the harness.
-- `--config <path>`: Replace repo-root `.gate.md` (coexists with `.greptile/`).
+- `--base <ref>` / `--staged` / `--working`: Diff scope (mutually exclusive: `<ref>...HEAD`, `--cached`, or `HEAD` + untracked).
+- `--skip-local-checks`: Skip Phase 0 (caps confidence `<= 4`).
+- `--model <name>`: Override subagent model when harness supports it.
+- `--config <path>`: Replace `.gate.md` (coexists with `.greptile/`).
 
 ## Codebase Transport
 
@@ -28,52 +26,48 @@ command -v codebase-memory-mcp
 codebase-memory-mcp cli --json list_projects
 ```
 
-Set `codebase_transport` to `mcp`, `cli`, or `none` (unindexed/unavailable: fall back to `rg` and `Read` without failing). For CLI calls, pipe JSON arguments to `codebase-memory-mcp cli --json <tool>` via stdin; inspect `isError` and read `content[]` text. Query and indexing errors are not transport failures: report them accurately, not as missing MCP. Retry MCP failures via CLI; never auto-install or re-index without consent.
+Set `codebase_transport` to `mcp`, `cli`, or `none` (fall back to `rg`/`Read`). For CLI, pipe JSON to `codebase-memory-mcp cli --json <tool>` via stdin; inspect `isError` and read `content[]`. Query and indexing errors are not transport failures: report accurately, retry MCP failures via CLI, never auto-install or re-index without consent.
 
 ## Execution Flow
 
-### Step 1: Resolve Diff Scope and Changed Files
+### Step 1: Scope, Changed Files and Optional Config
 
-1. Reject mutually exclusive scope flags (`--staged`, `--working`, `--base`). Verify `--config <path>` is a readable regular file if passed.
-2. Check `git rev-parse --verify HEAD`: on unborn `HEAD`, review `git diff --cached` plus untracked non-ignored files.
-3. Resolve scope:
-   - `--staged`: `git diff --cached`. Check `git diff --quiet`; warn if unstaged edits exist (Phase 0 commands and file reads observe the working tree).
-   - `--working`: `git diff HEAD` + `git ls-files --others --exclude-standard`.
-   - `--base <ref>`: `git diff <ref>...HEAD` (warn if dirty).
-   - Default: resolve base `@{u}` -> `git symbolic-ref --short refs/remotes/origin/HEAD` -> `origin/main` -> `main` -> `master`. If commits exist ahead of `<base>`, review `git diff <base>...HEAD` (warn if dirty). If unpushed commits exist with no detectable base, ask for `<base>`. If 0 unpushed commits exist, review `git diff HEAD` + untracked non-ignored files.
-4. Build `changed_files` from `git -c core.quotepath=false diff --name-status ...` merged with untracked files (working modes). Exclude binaries, untracked files `> 100 KB`, and secret patterns (`.env*`, `*.pem`, `*.key`, `*credentials*`, `*secret*`), warning on each. Exit `"Nothing to review"` if empty.
+1. Reject conflicting scope flags (`--staged`, `--working`, `--base`). If `--config <path>` is passed, verify readable regular file and canonicalize via `realpath` against `git rev-parse --show-toplevel` (repo-root-relative POSIX path, or external).
+2. On unborn `HEAD` (`git rev-parse --verify HEAD` fails), review `git diff --cached` + untracked non-ignored files.
+3. Resolve scope: `--staged` (`git diff --cached`; warn if `git diff --quiet` fails since commands/reads see working tree); `--working` (`git diff HEAD` + untracked); `--base <ref>` (`git diff <ref>...HEAD`, warn if dirty); default (`@{u}` -> `git symbolic-ref --short refs/remotes/origin/HEAD` -> `origin/main` -> `main` -> `master`; commits ahead -> `<base>...HEAD` + dirty warn; unpushed commits with no base -> ask `<base>`; 0 unpushed -> `git diff HEAD` + untracked).
+4. Build `changed_files` from `git -c core.quotepath=false diff --name-status ...` + untracked (working modes). Never drop tracked source files. For **untracked** files only, exclude binaries, `> 100 KB`, and secret data (`.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa*`, `*credentials*.json`, `*secret*.{yaml,yml}`) from content passing with a warning. For tracked/staged/committed secret data files, omit raw contents, keep metadata for `gate:threat-modeler`, and emit a `Must fix` finding. Exit `"Nothing to review"` only if both tracked diff and untracked files are empty.
+5. Capture `dirty_files` from `git status --porcelain -uall`. If `.greptile/**`, `greptile.json`, `.gate.md`, or `--config <path>` exists on disk **or** appears in `changed_files` (including `D` deletions) / `dirty_files`, read `references/config-and-rules.md` before Step 2. Otherwise proceed zero-config.
 
 ### Step 2: Phase 0 Deterministic Checks (Fail Fast)
 
-Skip only if `--skip-local-checks` is passed. Capture pre-Phase-0 workspace snapshot (`git rev-parse --verify HEAD 2>/dev/null || echo UNBORN`, `git status --porcelain -uall`, hashes of `git diff`, `git diff --cached`, and untracked non-ignored files).
+Skip only if `--skip-local-checks`. Snapshot `HEAD` (`UNBORN`), `git status --porcelain -uall`, `git diff`, `git diff --cached`, and untracked hashes before/after.
 
-1. **Pre-commit** (`.pre-commit-config.yaml` + `pre-commit` on `PATH`): `--staged` runs bare `pre-commit run`; commit scope runs `--from-ref <base> --to-ref HEAD`; working scope runs `--files` on `--diff-filter=ACMR` + untracked files.
-2. **Tests:** Use `.gate.md` / `--config` `## Verification Commands` if defined; else first match in order: `go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest` (none -> note in `Coverage`, no cap). Never auto-run release/deploy/watch/DB-reset targets; 5-minute per-command timeout.
-3. **Untrusted-source guard:** If any command source (`.gate.md`, `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) changed in `changed_files` (or external `--config` has commands), print exact commands and ask the user to confirm before executing. If declined, skip Phase 0 (cap `<= 4`) or abort.
-4. Stop on failure or if post-Phase-0 snapshot differs (workspace mutated).
+1. **Pre-commit** (`.pre-commit-config.yaml` + `pre-commit` on `PATH`): `--staged` -> bare `pre-commit run`; commit -> `--from-ref <base> --to-ref HEAD`; working -> `--files` on `--diff-filter=ACMR` + untracked.
+2. **Tests:** Baseline `.gate.md`/`--config` `## Verification Commands`, else first match: `go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest` (none -> note in `Coverage`). Never auto-run release/deploy/watch/DB-reset; 5m timeout.
+3. **Untrusted-source guard:** If any command source (`.gate.md`, normalized `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) is in the union of `changed_files` and `dirty_files` across all scopes (or external `--config` has commands), print exact commands and ask to confirm before executing (declined -> skip Phase 0 with cap `<= 4`, or abort).
+4. Stop on failure or workspace mutation.
 
-### Step 3: Optional Repo Rules and Codebase Index
+### Step 3: Codebase Index Freshness
 
-1. If `.greptile/`, `greptile.json`, `.gate.md`, or `--config <path>` exists, read `references/config-and-rules.md` and follow it. Otherwise proceed zero-config.
-2. Resolve `## Codebase Transport` (`list_projects` matched strictly by exact `root_path` = `git rev-parse --show-toplevel`). If indexed, perform a read-only freshness check against `.claude/codebase.local.md` and `index_status` (never auto-call `index_repository`) -> `index_freshness: fresh | stale | unindexed`.
+Resolve `## Codebase Transport` (`list_projects` exact `root_path` = `git rev-parse --show-toplevel`). If indexed, run read-only freshness check against `.claude/codebase.local.md` and `index_status` (never auto-call `index_repository`) -> `index_freshness: fresh | stale | unindexed`.
 
-### Step 4: Dispatch Tier and Dynamic Model Selection
+### Step 4: Dispatch Tier and Model Selection
 
 1. Detect dispatch tier **first**:
-   - **Tier 1:** Registered plugin agents (`gate:threat-modeler`, `gate:logic-reviewer`, `gate:hygiene-reviewer`, `gate:doc-auditor`).
-   - **Tier 2:** Generic fresh-context subagents (no registered `gate` agents) — read lenses from `references/inline-fallback.md`.
-   - **Tier 3:** No subagent tool — skip model selection, warn if `--model` set, run `references/inline-fallback.md` inline (cap `<= 4`).
-2. For Tier 1 / Tier 2 (zero hardcoded catalogs):
-   - `--model <name>`: warn and inherit if non-selectable; else validate (fail fast if invalid) and confirm before downgrading below active model (if declined, inherit).
-   - Otherwise, auto-escalate if a strictly higher tier is exposed and announce it; at ceiling or non-selectable, announce once and inherit automatically with zero blocking prompts.
+   - **Tier 1:** Registered agents (`gate:threat-modeler`, `gate:logic-reviewer`, `gate:hygiene-reviewer`, `gate:doc-auditor`).
+   - **Tier 2:** Generic fresh-context subagents -> read lenses from `references/inline-fallback.md`.
+   - **Tier 3:** No subagents -> skip model selection, warn if `--model` set, run `references/inline-fallback.md` inline (cap `<= 4`).
+2. For Tier 1 / Tier 2 (no hardcoded catalogs):
+   - `--model <name>`: warn and inherit if non-selectable; else validate (fail fast if invalid) and confirm before downgrading below active model (declined -> inherit).
+   - Otherwise auto-escalate if a strictly higher tier is exposed and announce; at ceiling or non-selectable, announce once and inherit automatically with zero blocking prompts.
 
-### Step 5: Parallel Fan-Out and Workspace Integrity Check
+### Step 5: Parallel Fan-Out and Workspace Integrity
 
-Capture pre-Step-5 full workspace snapshot (same as Step 2). Pass bounded payload (`scope_mode`, `diff_command`, `--stat`, `changed_files`, `untracked_files`, `codebase_transport`, `project`, `index_freshness`, fenced baseline rules). Exclude binaries, lockfiles, snapshots, and `Ignore Patterns` (except `gate:threat-modeler`) from inlined diff; inline diff only if `<= 20 KB` and `<= 400` lines. When over cap, pass `gate:doc-auditor` a `<= 20 KB` filtered diff slice of its triggered files.
+Capture pre-Step-5 snapshot (same as Step 2). Pass bounded payload (`scope_mode`, `diff_command`, `--stat`, `changed_files`, `untracked_files`, `codebase_transport`, `project`, `index_freshness`, nonce-fenced baseline rules). Exclude binaries, lockfiles, snapshots, and `Ignore Patterns` (never for `gate:threat-modeler`) from inlined diff; inline diff only if `<= 20 KB` and `<= 400` lines (over cap -> pass `gate:doc-auditor` a `<= 20 KB` filtered diff slice of triggered files).
 
 Dispatch triggered reviewers in parallel:
-- `gate:threat-modeler` (`auto | always`, never `off`): security/auth/crypto/exec/sandbox/network/paths/CI/hooks/manifests/secrets/rule files or trust boundaries; always run if unsure.
-- `gate:logic-reviewer`: always (unless `mode: off`, capping `<= 4`).
+- `gate:threat-modeler` (`auto | always`, never `off`): security/auth/crypto/exec/sandbox/network/paths/CI/hooks/manifests/secrets/rule files or trust boundaries; always if unsure.
+- `gate:logic-reviewer`: always (unless `mode: off`, cap `<= 4`).
 - `gate:hygiene-reviewer`: any non-prose file changed.
 - `gate:doc-auditor`: CLI flags, schemas, public APIs, manifests, docs, or doc-sync globs changed.
 - Custom reviewers from `.gate.md` (`<= 4` active; generic read-only subagent or Tier 3 lens).

@@ -16,13 +16,13 @@ Trunk-based local pre-push and pre-merge quality and security gate for `jskswamy
 /gate:check --config path/to/gate.md
 ```
 
-- **Phase 0 (fail fast):** Runs `pre-commit` (when `.pre-commit-config.yaml` and `pre-commit` exist) plus the first matching safe test command (`go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest`). Prompts for confirmation if any command source changed in the diff.
+- **Phase 0 (fail fast):** Runs `pre-commit` (when `.pre-commit-config.yaml` and `pre-commit` exist) plus the first matching safe test command (`go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest`). Prompts for confirmation if any command source changed in the diff or working tree.
 - **Fresh-context reviewers:** Dispatches applicable read-only reviewers in parallel (`gate:threat-modeler`, `gate:logic-reviewer`, `gate:hygiene-reviewer`, `gate:doc-auditor`) using `codebase-memory-mcp` (MCP-first, automatic CLI fallback, `rg`/file-read fallback when unindexed).
 - **Coupled verdict and confidence (`1-5`):** Deduplicates findings, enforces an evidence floor, checks pre/post workspace integrity, and computes a deterministic verdict (`READY`, `READY WITH NOTES`, `NEEDS FIXES`, or `INCOMPLETE COVERAGE`).
 
 ## Optional Repository Overlays
 
-No config file is required. To scaffold or update optional repo-local rules interactively (including built-in reviewer overrides and custom additional reviewers), run `/gate:setup` (or `/skill:gate-setup` on Pi and omp; `$gate:setup` on Codex; `/gate-setup` on OpenCode).
+No config file is required. To scaffold or update optional repo-local rules interactively (including built-in reviewer overrides and custom additional reviewers), run `/gate:setup [--format gate|greptile]` (`gate` writes `.gate.md`; `greptile` writes `.greptile/rules.md` and `.greptile/skills/threat-model.md`). Because `setup` is hidden (`disable-model-invocation: true`), Pi and omp invoke it via `/skill:gate-setup`.
 
 When present, `/gate:check` automatically layers:
 
@@ -35,18 +35,20 @@ When present, `/gate:check` automatically layers:
    - `## Review Rules` — additive repo conventions
    - `## Ignore Patterns` — excluded paths for non-security review noise (never blinds `gate:threat-modeler`)
 
-Modified rule/config files in the diff automatically trigger `gate:threat-modeler` and load baseline rules from `<base>` (or `HEAD` in working/staged runs).
+Modified, added, deleted, or dirty rule/config files automatically trigger `gate:threat-modeler` and enforce baseline rules from `<base>` (or `HEAD` in working/staged runs).
 
 ## Harness Support
 
-| Harness | Invocation | Agent dispatch |
+See `docs/command-skill-map.md` for full invocation forms across harnesses.
+
+| Harness | Skill entry form (`check` / hidden `setup`) | Agent dispatch |
 |---|---|---|
-| Claude Code | `/gate:check`, `/gate:setup` | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
-| Antigravity | `/gate:check`, `/gate:setup` | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
-| OpenCode | `/gate-check`, `/gate-setup` | Parallel native subagents (`gate-<role>`) |
-| omp | `/gate:check`, `/skill:gate-setup` | Parallel native subagents (`gate-<role>`) |
-| Codex | `$gate:check`, `$gate:setup` | Generic fresh-context subagents (if available) or sequential inline lenses |
-| Pi | `/gate-check`, `/skill:gate-setup` | Sequential inline lenses (`references/inline-fallback.md`) |
+| Claude Code | `/<plugin>:<skill>` (both) | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
+| Antigravity | `/<plugin>:<skill>` (both) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| OpenCode | `/<plugin>-<skill>` (both; `setup` sets `autoinvoke: false`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| omp | `/<plugin>:<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| Codex | `$<plugin>:<skill>` (both; `setup` hidden via `agents/openai.yaml`) | Generic fresh-context subagents (if available) or sequential inline lenses |
+| Pi | `/<plugin>-<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`) | Sequential inline lenses (`references/inline-fallback.md`) |
 | Agent Plugins | Portable skills | Generic subagents (if supported by host) or sequential inline lenses |
 
 ## Relationship to Sibling Plugins

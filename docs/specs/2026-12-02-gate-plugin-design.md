@@ -307,7 +307,7 @@ metadata:
      - Compute `unique_blockers = count(deduplicated Must fix) + count(unmitigated_vectors >= 3/5 not already represented by a Must fix)`.
      - Compute `intrinsic_confidence`:
        - Starts at `5`.
-       - Capped at `<= 4` if any `Should fix` exists, `--skip-local-checks` or declined Phase 0 was used, Tier 3 inline fallback ran, any built-in reviewer whose default trigger matched was disabled via `mode: off`, any triggered reviewer failed/malformed, zero reviewers ran, or the workspace integrity check failed.
+       - Capped at `<= 4` if any `Should fix` exists, `--skip-local-checks` or declined Phase 0 was used, Tier 3 inline fallback ran, any built-in reviewer whose default trigger matched was disabled via `mode: off`, `> 4` custom reviewers triggered (overflow skipped), any triggered reviewer failed/malformed, zero reviewers ran, or the workspace integrity check failed.
        - Capped at `<= 3` if `>= 2` `Should fix` findings affect risky or untested paths.
      - Compute final coupled confidence:
        `confidence = max(1, min(intrinsic_confidence, 5 - unique_blockers))`

@@ -1,18 +1,10 @@
 import assert from "node:assert/strict";
-import { access, readdir, readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import test from "node:test";
-import * as agentPlugins from "../../harnesses/agent-plugins/adapter.mjs";
-import * as antigravity from "../../harnesses/antigravity/adapter.mjs";
-import * as claudeCode from "../../harnesses/claude-code/adapter.mjs";
-import * as codex from "../../harnesses/codex/adapter.mjs";
-import * as omp from "../../harnesses/omp/adapter.mjs";
-import * as opencode from "../../harnesses/opencode/adapter.mjs";
-import * as pi from "../../harnesses/pi/adapter.mjs";
 import { withTempBuild } from "../../scripts/lib/adapters/index.mjs";
+import { pathExists, readJson } from "../../scripts/lib/fs-utils.mjs";
 import { loadRegistry } from "../../scripts/lib/registry.mjs";
-
-const exists = (p) => access(p).then(() => true, () => false);
 
 async function readSkillBundle(dir) {
   const refDir = join(dir, "references");
@@ -32,25 +24,46 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /unborn|rev-parse --verify HEAD/i);
   assert.match(bundle, /--diff-filter=ACMR/);
   assert.match(bundle, /pre-commit run\b/);
+  assert.match(skill, /Never drop tracked source files/i);
+  assert.match(skill, /tracked\/staged\/committed secret data files.*Must fix/i);
 
-  // Phase 0 untrusted-source and workspace mutation guards
+  // Config canonicalization and rule loading happen BEFORE Step 2 Phase 0
+  const configLoadIdx = skill.indexOf("references/config-and-rules.md");
+  const step2Idx = skill.indexOf("### Step 2:");
+  assert.ok(configLoadIdx >= 0 && step2Idx >= 0 && configLoadIdx < step2Idx);
+
+  // Phase 0 untrusted-source, dirty-tree, and workspace mutation guards
   assert.match(bundle, /confirm.*before executing|ask.*confirm/i);
   assert.match(bundle, /git status --porcelain -uall/);
   assert.match(bundle, /git diff --cached/);
+  assert.match(skill, /union of `changed_files` and `dirty_files`/i);
 
-  // Dispatch tier ordering before model selection, and no cross-harness CLI shelling
-  assert.ok(skill.indexOf("Step 4") < skill.indexOf("Step 5"));
+  // Dispatch tier ordering strictly precedes --model selection inside Step 4
+  const step4Start = skill.indexOf("### Step 4:");
+  assert.ok(step4Start >= 0);
+  const step4 = skill.slice(step4Start);
+  const tierIdx = step4.indexOf("Detect dispatch tier");
+  const modelIdx = step4.indexOf("`--model <name>`:");
+  assert.ok(tierIdx >= 0 && modelIdx >= 0 && tierIdx < modelIdx);
   assert.match(bundle, /Tier 1[\s\S]*Tier 2[\s\S]*Tier 3/);
   assert.match(bundle, /announce.*inherit|inherit.*announce/i);
   assert.doesNotMatch(bundle, /cross-harness review/i);
 
-  // Rule coexistence, baseline tampering guard, and custom reviewer bounds
+  // Rule coexistence, deletion/dirty baseline tampering guard, containment, nonce fence, and custom reviewer bounds
   assert.match(bundle, /\.greptile\/\*\*/);
+  assert.match(bundle, /including `D` deletions/i);
   assert.match(bundle, /git show <base>:|git show HEAD:/);
   assert.match(bundle, /realpath/i);
   assert.match(bundle, /16 KB/);
   assert.match(bundle, /<= 4|at most 4/i);
+  assert.match(bundle, /<repo-rules-<nonce>>/);
   assert.match(bundle, /threat-modeler.*auto.*always/i);
+
+  // Inline fallback parity: CLI stdin protocol and shortcut carve-out
+  const fallback = await readFile("skills/gate/check/references/inline-fallback.md", "utf8");
+  assert.match(fallback, /codebase-memory-mcp cli --json <tool>.*stdin/i);
+  assert.match(fallback, /isError[\s\S]*content\[\]/);
+  assert.match(fallback, /Lens 3:[\s\S]*\/\/ shortcut:/);
 
   // Coupled confidence score and strict 5-step Verdict partition
   assert.match(bundle, /unique_blockers/);
@@ -61,55 +74,29 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /merge-base/);
 });
 
-test("gate agents enforce read-only contracts and threat-modeler hard invariant", async () => {
+test("gate agents enforce read-only contracts and required output schemas", async () => {
   const docAuditor = await readFile("agents/gate/doc-auditor.md", "utf8");
   assert.match(docAuditor, /^tools:\s*Read,\s*Grep,\s*Glob$/m);
   assert.match(docAuditor, /### Doc-Sync Audit/);
 
+  for (const role of ["threat-modeler", "logic-reviewer", "hygiene-reviewer"]) {
+    const text = await readFile(`agents/gate/${role}.md`, "utf8");
+    assert.match(text, /^disallowedTools:\s*Write,\s*Edit,\s*NotebookEdit$/m, role);
+  }
+
   const threatModeler = await readFile("agents/gate/threat-modeler.md", "utf8");
-  assert.match(threatModeler, /^disallowedTools:\s*Write,\s*Edit,\s*NotebookEdit$/m);
   assert.match(threatModeler, /Threat Risk:/);
   assert.match(threatModeler, /Validated\? no/);
   assert.match(threatModeler, /Must fix/);
+
+  const logicReviewer = await readFile("agents/gate/logic-reviewer.md", "utf8");
+  assert.match(logicReviewer, /### Callers & Callees Checked/);
 
   for (const role of ["threat-modeler", "logic-reviewer", "hygiene-reviewer", "doc-auditor"]) {
     const text = await readFile(`agents/gate/${role}.md`, "utf8");
     assert.match(text, /read-only/i, role);
     assert.match(text, /### Findings[\s\S]*None\./, role);
   }
-});
-
-test("gate agent references rewrite cleanly across harnesses", async () => {
-  const registry = await loadRegistry("registry.json");
-  await withTempBuild(
-    { repoRoot: ".", registry, adapters: [claudeCode, antigravity, opencode, omp, pi] },
-    async ({ outRoot, report }) => {
-      assert.deepEqual(
-        report.errors().filter((e) => e.plugin === "gate"),
-        [],
-      );
-
-      const claudeSkill = await readFile(join(outRoot, "dist/claude-code/plugins/gate/skills/check/SKILL.md"), "utf8");
-      assert.match(claudeSkill, /gate:threat-modeler/);
-      assert.match(claudeSkill, /gate:logic-reviewer/);
-      assert.match(claudeSkill, /gate:hygiene-reviewer/);
-      assert.match(claudeSkill, /gate:doc-auditor/);
-
-      for (const [harness, path] of [
-        ["antigravity", "dist/antigravity/plugins/gate/skills/check/SKILL.md"],
-        ["opencode", "dist/opencode/plugins/gate/skills/check/SKILL.md"],
-        ["omp", "dist/omp/plugins/gate/skills/check/SKILL.md"],
-        ["pi", "dist/pi/plugins/gate/skills/check/SKILL.md"],
-      ]) {
-        const text = await readFile(join(outRoot, path), "utf8");
-        assert.match(text, /gate-threat-modeler/, harness);
-        assert.match(text, /gate-logic-reviewer/, harness);
-        assert.match(text, /gate-hygiene-reviewer/, harness);
-        assert.match(text, /gate-doc-auditor/, harness);
-        assert.doesNotMatch(text, /gate:(?:threat-modeler|logic-reviewer|hygiene-reviewer|doc-auditor)/, harness);
-      }
-    },
-  );
 });
 
 test("gate:setup enforces hidden frontmatter, 4-question interview, custom reviewers, and non-destructive merge", async () => {
@@ -128,61 +115,65 @@ test("gate:setup enforces hidden frontmatter, 4-question interview, custom revie
   assert.doesNotMatch(bundle, /^\s*agent:/m);
 });
 
-test("gate:setup hidden-skill behavior holds across all harnesses", async () => {
-  const registry = await loadRegistry("registry.json");
-  await withTempBuild(
-    { repoRoot: ".", registry, adapters: [claudeCode, antigravity, opencode, omp, pi, codex, agentPlugins] },
-    async ({ outRoot, report }) => {
-      assert.deepEqual(
-        report.errors().filter((e) => e.plugin === "gate"),
-        [],
-      );
-
-      // Codex writes agents/openai.yaml to disable implicit invocation
-      const codexYaml = await readFile(
-        join(outRoot, "dist/codex/plugins/gate/codex-skills/setup/agents/openai.yaml"),
-        "utf8",
-      );
-      assert.match(codexYaml, /allow_implicit_invocation:\s*false/);
-
-      // Pi and omp omit prompt/command wrappers for hidden skills
-      assert.equal(await exists(join(outRoot, "dist/pi/plugins/gate/prompts/gate-setup.md")), false);
-      assert.equal(await exists(join(outRoot, "dist/omp/plugins/gate/commands/setup.md")), false);
-
-      // OpenCode marks gate-setup autoinvoke: false
-      const resources = JSON.parse(await readFile(join(outRoot, "dist/opencode/plugins/gate/resources.json"), "utf8"));
-      const setupSkill = resources.skills.find((s) => s.id === "gate-setup");
-      assert.equal(setupSkill?.autoinvoke, false);
-
-      // Agent Plugins emits a degraded note because 1.0.0 cannot hide skills
-      assert.ok(
-        report
-          .entries
-          .some((e) => e.plugin === "gate" && e.harness === "agent-plugins" && e.resource === "setup" && e.status === "degraded"),
-      );
-    },
-  );
-});
-
-test("craft:build Step 8 recommends /gate:check optionally and rewrites across harnesses", async () => {
-  const source = await readFile("skills/craft/build/SKILL.md", "utf8");
-  assert.match(source, /if `gate` is installed.*\/gate:check/i);
+test("gate builds cleanly across all ADAPTERS: agent rewrites, hidden setup, Codex README, and craft:build integration", async () => {
+  const craftSource = await readFile("skills/craft/build/SKILL.md", "utf8");
+  assert.match(craftSource, /if `gate` is installed.*\/gate:check/i);
 
   const registry = await loadRegistry("registry.json");
-  await withTempBuild(
-    { repoRoot: ".", registry, adapters: [claudeCode, antigravity, opencode, omp, pi, codex] },
-    async ({ outRoot }) => {
-      for (const [harness, path, expected] of [
-        ["claude-code", "dist/claude-code/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
-        ["antigravity", "dist/antigravity/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
-        ["omp", "dist/omp/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
-        ["pi", "dist/pi/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
-        ["opencode", "dist/opencode/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
-        ["codex", "dist/codex/plugins/craft/codex-skills/build/SKILL.md", /\$gate:check/],
-      ]) {
-        const text = await readFile(join(outRoot, path), "utf8");
-        assert.match(text, expected, harness);
+  await withTempBuild({ repoRoot: ".", registry }, async ({ outRoot, report }) => {
+    assert.deepEqual(
+      report.errors().filter((e) => e.plugin === "gate"),
+      [],
+    );
+
+    // Claude Code keeps gate:<role>
+    const claudeSkill = await readFile(join(outRoot, "dist/claude-code/plugins/gate/skills/check/SKILL.md"), "utf8");
+    for (const role of ["threat-modeler", "logic-reviewer", "hygiene-reviewer", "doc-auditor"]) {
+      assert.match(claudeSkill, new RegExp(`gate:${role}`));
+    }
+
+    // Antigravity, OpenCode, omp, and Pi rewrite gate:<role> -> gate-<role> in SKILL.md and references/*.md
+    for (const harness of ["antigravity", "opencode", "omp", "pi"]) {
+      for (const rel of ["SKILL.md", "references/config-and-rules.md", "references/scoring-and-report.md"]) {
+        const text = await readFile(join(outRoot, `dist/${harness}/plugins/gate/skills/check/${rel}`), "utf8");
+        assert.match(text, /gate-threat-modeler/, `${harness}/${rel}`);
+        assert.doesNotMatch(text, /gate:(?:threat-modeler|logic-reviewer|hygiene-reviewer|doc-auditor)/, `${harness}/${rel}`);
       }
-    },
-  );
+    }
+
+    // Hidden gate:setup across harnesses
+    const codexYaml = await readFile(
+      join(outRoot, "dist/codex/plugins/gate/codex-skills/setup/agents/openai.yaml"),
+      "utf8",
+    );
+    assert.match(codexYaml, /allow_implicit_invocation:\s*false/);
+    assert.equal(await pathExists(join(outRoot, "dist/pi/plugins/gate/prompts/gate-setup.md")), false);
+    assert.equal(await pathExists(join(outRoot, "dist/omp/plugins/gate/commands/setup.md")), false);
+
+    const resources = await readJson(join(outRoot, "dist/opencode/plugins/gate/resources.json"));
+    assert.equal(resources.skills.find((s) => s.id === "gate-setup")?.autoinvoke, false);
+
+    assert.ok(
+      report.entries.some(
+        (e) => e.plugin === "gate" && e.harness === "agent-plugins" && e.resource === "setup" && e.status === "degraded",
+      ),
+    );
+
+    // Codex README Harness Support table does not falsify Claude Code row with $gate:
+    const codexReadme = await readFile(join(outRoot, "dist/codex/plugins/gate/README.md"), "utf8");
+    assert.match(codexReadme, /\| Claude Code \| `\/<plugin>:<skill>`/);
+
+    // craft:build /gate:check rewrites cleanly across harnesses
+    for (const [harness, path, expected] of [
+      ["claude-code", "dist/claude-code/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+      ["antigravity", "dist/antigravity/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+      ["omp", "dist/omp/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+      ["pi", "dist/pi/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
+      ["opencode", "dist/opencode/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
+      ["codex", "dist/codex/plugins/craft/codex-skills/build/SKILL.md", /\$gate:check/],
+    ]) {
+      const text = await readFile(join(outRoot, path), "utf8");
+      assert.match(text, expected, harness);
+    }
+  });
 });
