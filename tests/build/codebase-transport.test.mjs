@@ -7,6 +7,9 @@ const consumers = [
   ...["ask", "graph", "impact", "index", "explore", "capabilities", "seams", "architecture", "tour", "domain", "hotspots", "dead-code"].map(name => `skills/codebase/${name}/SKILL.md`),
   "skills/commit-tools/review-commits/SKILL.md",
   "agents/refactor/scanner.md",
+  "agents/gate/threat-modeler.md",
+  "agents/gate/logic-reviewer.md",
+  "agents/gate/hygiene-reviewer.md",
 ];
 
 for (const path of consumers) {
