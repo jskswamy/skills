@@ -727,6 +727,67 @@
           "enabled": true
         }
       }
+    },
+    {
+      "name": "gate",
+      "description": "Trunk-based local pre-push quality and security gate: deterministic checks plus parallel fresh-context threat-model, logic, hygiene, and doc-sync review with optional repo rules and superior-model escalation",
+      "version": "1.0.0",
+      "author": {
+        "name": "Krishnaswamy Subramanian"
+      },
+      "category": "workflow",
+      "tags": [
+        "review",
+        "gate",
+        "trunk",
+        "security",
+        "threat-model",
+        "pre-push",
+        "quality",
+        "greptile"
+      ],
+      "resources": {
+        "skills": [
+          "gate/check"
+        ],
+        "agents": [
+          "gate/threat-modeler.md",
+          "gate/logic-reviewer.md",
+          "gate/hygiene-reviewer.md",
+          "gate/doc-auditor.md"
+        ],
+        "hooks": [],
+        "templates": [],
+        "extra": [
+          {
+            "from": "templates/gate/README.md",
+            "to": "README.md"
+          }
+        ]
+      },
+      "harnesses": {
+        "claude-code": {
+          "enabled": true
+        },
+        "antigravity": {
+          "enabled": true
+        },
+        "opencode": {
+          "enabled": true
+        },
+        "pi": {
+          "enabled": true
+        },
+        "codex": {
+          "enabled": true
+        },
+        "agent-plugins": {
+          "enabled": true
+        },
+        "omp": {
+          "enabled": true
+        }
+      }
     }
   ]
 }

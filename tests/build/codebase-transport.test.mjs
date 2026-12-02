@@ -6,6 +6,7 @@ const consumers = [
   "skills/refactor/scan/SKILL.md",
   ...["ask", "graph", "impact", "index", "explore", "capabilities", "seams", "architecture", "tour", "domain", "hotspots", "dead-code"].map(name => `skills/codebase/${name}/SKILL.md`),
   "skills/commit-tools/review-commits/SKILL.md",
+  "skills/gate/check/SKILL.md",
   "agents/refactor/scanner.md",
   "agents/gate/threat-modeler.md",
   "agents/gate/logic-reviewer.md",
@@ -39,4 +40,17 @@ test("commit review only disables semantic analysis after both transports fail",
   const text = await readFile("skills/commit-tools/review-commits/SKILL.md", "utf8");
   assert.match(text, /both MCP and CLI.*unavailable/);
   assert.doesNotMatch(text, /If the MCP server is \*\*not available\*\*/);
+});
+
+test("gate dispatch carries transport to graph-using reviewers", async () => {
+  const check = await readFile("skills/gate/check/SKILL.md", "utf8");
+  assert.match(check, /codebase_transport/);
+  for (const agentPath of [
+    "agents/gate/threat-modeler.md",
+    "agents/gate/logic-reviewer.md",
+    "agents/gate/hygiene-reviewer.md",
+  ]) {
+    const agent = await readFile(agentPath, "utf8");
+    assert.match(agent, /codebase_transport.*mcp.*cli.*none/i, agentPath);
+  }
 });

@@ -56,6 +56,7 @@ test("registry lists all current marketplace plugins", async () => {
       "commit-tools",
       "craft",
       "devenv",
+      "gate",
       "jot",
       "refactor",
       "sketch-note",
