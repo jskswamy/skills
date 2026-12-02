@@ -163,3 +163,26 @@ test("gate:setup hidden-skill behavior holds across all harnesses", async () => 
     },
   );
 });
+
+test("craft:build Step 8 recommends /gate:check optionally and rewrites across harnesses", async () => {
+  const source = await readFile("skills/craft/build/SKILL.md", "utf8");
+  assert.match(source, /if `gate` is installed.*\/gate:check/i);
+
+  const registry = await loadRegistry("registry.json");
+  await withTempBuild(
+    { repoRoot: ".", registry, adapters: [claudeCode, antigravity, opencode, omp, pi, codex] },
+    async ({ outRoot }) => {
+      for (const [harness, path, expected] of [
+        ["claude-code", "dist/claude-code/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+        ["antigravity", "dist/antigravity/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+        ["omp", "dist/omp/plugins/craft/skills/build/SKILL.md", /\/gate:check/],
+        ["pi", "dist/pi/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
+        ["opencode", "dist/opencode/plugins/craft/skills/build/SKILL.md", /\/gate-check/],
+        ["codex", "dist/codex/plugins/craft/codex-skills/build/SKILL.md", /\$gate:check/],
+      ]) {
+        const text = await readFile(join(outRoot, path), "utf8");
+        assert.match(text, expected, harness);
+      }
+    },
+  );
+});

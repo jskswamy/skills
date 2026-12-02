@@ -20,6 +20,8 @@ plugin name. Model-only skills (`user-invocable: false`) have no entry.
 | --- | --- | --- |
 | `/bivouac:session` | `$bivouac:session` | `/bivouac-session` |
 | `/devenv:manage` | `$devenv:manage` | `/devenv-manage` |
+| `/gate:check` | `$gate:check` | `/gate-check` |
+| `/gate:setup` *(hidden; `/skill:gate-setup` on omp)* | `$gate:setup` | `/skill:gate-setup` *(Pi)*, `/gate-setup` *(OpenCode)* |
 | `/commit-tools:commit` | `$commit-tools:commit` | `/commit-tools-commit` |
 | `/commit-tools:review-commits` | `$commit-tools:review-commits` | `/commit-tools-review-commits` |
 | `/commit-tools:validate-commits` | `$commit-tools:validate-commits` | `/commit-tools-validate-commits` |

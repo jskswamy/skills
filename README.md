@@ -34,6 +34,7 @@ that harness's install tree under `dist/`. Only a release writes `dist/`, so
 | **Study workflows** | `study:*` | Coach through new material and run recall sessions |
 | **Publishing and sketches** | `typst-notes:*`, `sketch-note:*` | Generate PDFs, shareable notes, diagrams, and Excalidraw sketches |
 | **Development environments** | `devenv:manage` | Initialize and maintain Nix development environments |
+| **Pre-push quality & security gate** | `gate:*` | Run local deterministic checks plus parallel threat-model, logic, hygiene, and doc-sync review |
 | **Refactoring** | `refactor:scan` | Find refactoring opportunities and turn them into reviewable findings |
 
 ## Choose by task
@@ -55,6 +56,8 @@ that harness's install tree under `dist/`. Only a release writes `dist/`, so
 | Generate a PDF from content | `typst-notes:publish` |
 | Create sketch notes | `sketch-note:sketch` |
 | Initialize a Nix dev environment | `devenv:manage` |
+| Vet local changes for security, logic, hygiene, and doc sync before pushing | `gate:check` |
+| Scaffold optional `.gate.md` or `.greptile/` review rules and custom reviewers | `gate:setup` |
 | Scan for refactoring opportunities | `refactor:scan` |
 
 ## Install
@@ -332,6 +335,24 @@ Initialize and manage Nix flake development environments with auto-detection and
 devenv:manage
 ```
 [View documentation](./templates/devenv/README.md)
+
+
+### gate
+
+Trunk-based local pre-push quality and security gate: deterministic checks plus parallel fresh-context threat-model, logic, hygiene, and doc-sync review with optional repo rules and superior-model escalation
+
+**Claude Code:**
+
+```text
+/plugin install gate@skills
+```
+**Skills:**
+
+```text
+gate:check
+gate:setup
+```
+[View documentation](./templates/gate/README.md)
 
 
 ### jot

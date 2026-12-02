@@ -146,7 +146,7 @@
   "dist/claude-code/plugins/craft/agents/issue-writer.md": "b1a80e887ad0bec9da88d85ef343143975acfb28a47bc7ddbe68ae247c808ff1",
   "dist/claude-code/plugins/craft/hooks/hooks.json": "b4e2575a70cac98a647b82a81e963b5ae140926f32a7777afc2e247c80f2e4d7",
   "dist/claude-code/plugins/craft/hooks/scripts/check-parked-ideas.sh": "6254a54e255fbc78354098583173fceb235f2e4d0ac502de9787062d4320f579",
-  "dist/claude-code/plugins/craft/skills/build/SKILL.md": "34abcfde609785bb69bcb1690487a12473c88bba8d4dd9bc90be85ce07228bb3",
+  "dist/claude-code/plugins/craft/skills/build/SKILL.md": "54e70b7be5ce2bbf9da040428420d97cf19f7002f7b796734d3fbc17ec502f80",
   "dist/claude-code/plugins/craft/skills/debug/SKILL.md": "b6f34deaa42a383fbe4291c3dec17d192500819ce22cf7744e2deaaf21691cd9",
   "dist/claude-code/plugins/craft/skills/park/SKILL.md": "99bf2b398667cc9e26a17ec6561d2300bac6b55dbb2b11e52eba1d7015e03278",
   "dist/claude-code/plugins/craft/skills/shape/SKILL.md": "95edb02750e34f35a86b2899a012d26c1b9ddf3209e7655a54e3f32257ebc79f",
