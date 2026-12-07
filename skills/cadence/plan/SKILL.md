@@ -44,7 +44,7 @@ For each in-scope context, gather read-only signals since `last_runs.plan.<horiz
 1. Auto-route shared items (Things 3 Inbox, shared calendar, multi-context signals) using `../../templates/confirmation-gate.md`. Place any unmatched or ambiguous item under **`Unrouted — pick context`** — never silently assign it to another space.
 2. Lead with **real focus hours available**, propose **top 3–5 fitting commitments** per context, and **explicitly list cut/deferred overflow** so the plan stays realistic and concise.
 3. Prepare proposed writes (check existing Things 3 titles and Capacities period notes via `cap -s "<space>" search` with exact title verification first to prevent duplicates on re-runs):
-   - **Capacities:** per-space `daily-note` (labeled `## Morning Plan (HH:MM)` or `## Replan (HH:MM)`) or periodic-note upsert (`append` on exact `<period-key>` match, `create` if absent, `daily-note` fallback if `periodic_types.<horizon>` is unset), resolving and proposing `cap -s "<space>" link` / `update` properties for any typed objects.
+   - **Capacities:** per-space `daily-note` (concise linked narrative using `[[Object Title]]`, `#Tag`, and clickable Markdown URLs — never a flat Things 3 checklist dump; labeled `## Morning Plan (HH:MM)` or `## Replan (HH:MM)`) or periodic-note upsert (`append` on exact `<period-key>` match, `create` if absent, `daily-note` fallback if `periodic_types.<horizon>` is unset), resolving and proposing `cap -s "<space>" link` / `update` properties for any typed objects.
    - **Things 3:** new surfaced tasks in the context's Area, or rescheduled overflow.
    - **Google Calendar (`day`/`week`):** concrete `[cadence]` time blocks fitting open slots.
 

@@ -32,11 +32,16 @@ CAP=$(command -v "$CAP_BIN" 2>/dev/null || echo "$HOME/.local/bin/cap")
 
 **Safe stdin payload rule (never use a fixed `<<'EOF'` delimiter):** Write untrusted markdown to a private temp file (`tmpfile=$(mktemp)` with `chmod 600 "$tmpfile"`) via a non-shell file tool (or a collision-checked random delimiter `CADENCE_EOF_<random-hex>` verified absent from the payload), redirect `< "$tmpfile"`, and `rm -f "$tmpfile"` immediately after `cap` exits.
 
-- **Daily Note (`day`):**
+- **Daily Note (`day`) — Capacities-Native Linked Narrative (No Flat Dumps):**
   ```bash
   "$CAP" -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp - < "$tmpfile"
   ```
-  On same-day re-runs, label the appended heading clearly (`## Replan (HH:MM)` or `## EOD Review (HH:MM)`) so it never looks like a blind duplicate.
+  - **Never dump** flat Things 3 task checklists or plain-text copies of created objects into a Daily Note (Capacities already attaches created objects to today's date, and Things 3 owns task execution).
+  - Keep Daily Notes short and graph-connected (focus theme, key decisions, blockers, linked takeaways):
+    - Reference Capacities objects with `[[Object Title]]` (or `[Title](capacities://<spaceId>/<objectId>)`).
+    - Tag topics with existing space tags (`#Tag`) so Daily Note blocks surface on Tag pages.
+    - Format external PRs, issues, and docs as clickable Markdown links (`[repo#123 — Title](https://...)`).
+  - On same-day re-runs, label the appended heading clearly (`## Replan (HH:MM)` or `## EOD Review (HH:MM)`).
 
 - **Periodic Notes (`week`, `month`, `quarter`, `year`) — Exact-Title Search-Before-Create:**
   1. If `periodic_types.<horizon>` is configured for that space, search first and filter JSON results for an **exact title match** (`title == "<period-key>"`) — never append on a loose substring match:
@@ -72,3 +77,4 @@ CAP=$(command -v "$CAP_BIN" 2>/dev/null || echo "$HOME/.local/bin/cap")
      "$CAP" -s "<space>" link "$OBJECT_ID" "<propertyKey>" <targetId1> [targetId2...]
      "$CAP" -s "<space>" update "$OBJECT_ID" "<propertyKey>" "<value>"
      ```
+  4. When updating a graduated Things 3 item's `note`, record a clickable `capacities://<spaceId>/<objectId>` deep link (or `<title> (<objectId>)` if `spaceId` is unavailable).

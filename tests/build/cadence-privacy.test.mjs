@@ -81,6 +81,7 @@ test("cadence skills enforce XDG config, confirmation gate, shell safety, and si
   assert.match(review, /leave the Things 3 Inbox item untouched/i, "cadence:review must preserve Things 3 Inbox item on Capacities failure");
   assert.match(horizons, /exact title match/i, "horizons template must require exact title verification before periodic upsert");
   assert.match(horizons, /link "\$OBJECT_ID"/, "horizons template must enforce entity graph linking");
+  assert.match(horizons, /capacities:\/\//, "horizons template must specify Capacities deep links for objects and Things 3 notes");
   assert.match(connectors, /realpath/, "connectors template must guard markdown-dir against symlink traversal");
   assert.match(connectors, /exact tool names/i, "connectors template must restrict generic MCP read_tools to exact names");
   assert.match(gate, /Zero writes to Capacities, Things 3, or Google Calendar/i, "confirmation gate must forbid unapproved writes");

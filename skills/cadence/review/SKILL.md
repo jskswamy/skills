@@ -38,7 +38,7 @@ For each in-scope context, gather bounded read-only inputs since `last_runs.revi
    - **Knowledge / note / idea:** propose graduating directly to Capacities via `cap -s "<space>" validate` + `create --markdown -`, **resolving existing People/Projects/Tags via `cap -s "<space>" search` and proposing `cap -s "<space>" link` / `update` properties** per `../../templates/horizons.md` so objects connect into the graph (do **not** delegate batch multi-space writes to `/jot:capture`; mention `/jot:capture` only if the user asks for deep single-item URL/article extraction separately).
 2. **Meeting Notes & Signals:** Auto-route extracted action items (→ Things 3) and structured summaries (→ Capacities `promote_object_type`) to each context's space.
 3. **Unmatched / Ambiguous Items:** Place under **`Unrouted — pick context`** — never silently assign a potentially confidential item to another space.
-4. **Rollover & Reflection:** Propose rescheduling unfinished Things 3 tasks cleanly, pruning stale items on `month`+, and drafting concise per-space reflections:
+4. **Rollover & Reflection:** Propose rescheduling unfinished Things 3 tasks cleanly, pruning stale items on `month`+, and drafting concise, graph-linked per-space reflections (using `[[Object Title]]`, `#Tag`, and clickable Markdown URLs — never re-dumping Things 3 checklists or flat object titles):
    - `day`: append `## EOD Review (HH:MM)` via `cap -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp -`.
    - `week`+: search for `<period-key>` first (`cap -s "<space>" search`) and `append` only on an exact title match (or `create` if absent, falling back to `daily-note` if `periodic_types.<horizon>` is unset).
 
