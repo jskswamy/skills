@@ -1,0 +1,19 @@
+{
+  "name": "cadence",
+  "version": "1.0.0",
+  "description": "Cross-harness personal planning and review across day, week, month, quarter, and year horizons with calendar-anchored capacity, read-only connectors, Things 3, and multi-space Capacities",
+  "author": {
+    "name": "Krishnaswamy Subramanian"
+  },
+  "keywords": [
+    "planning",
+    "review",
+    "daily",
+    "weekly",
+    "calendar",
+    "things3",
+    "capacities",
+    "productivity"
+  ],
+  "skills": "./codex-skills"
+}

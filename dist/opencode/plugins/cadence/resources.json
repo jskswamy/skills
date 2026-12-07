@@ -1,0 +1,41 @@
+{
+  "skills": [
+    {
+      "id": "cadence-setup",
+      "name": "cadence-setup",
+      "description": "Configure or update cadence contexts, Capacities spaces, calendar provider, and read-only signal connectors in XDG config. Use when setting up cadence for the first time or editing contexts/connectors: 'set up cadence', 'configure cadence', 'add cadence connector'.",
+      "path": "skills/setup/SKILL.md",
+      "autoinvoke": false
+    },
+    {
+      "id": "cadence-plan",
+      "name": "cadence-plan",
+      "description": "Plan your day, week, month, quarter, or year with calendar-anchored capacity, read-only signals, Things 3, and multi-space Capacities. [day|week|month|quarter|year] [context] Use when planning a horizon, checking what fits today, or time-blocking: 'plan my day', 'morning plan', 'weekly plan', 'plan my month', 'plan Q2'.",
+      "path": "skills/plan/SKILL.md"
+    },
+    {
+      "id": "cadence-review",
+      "name": "cadence-review",
+      "description": "Review and close out a day, week, month, quarter, or year by sweeping meeting notes, graduating Things 3 Inbox items into Capacities, rolling unfinished tasks, and writing per-space reflections. [day|week|month|quarter|year] [context] Use when wrapping up a period or triaging inbox: 'wrap up today', 'EOD review', 'weekly review', 'monthly reset', 'triage my inbox'.",
+      "path": "skills/review/SKILL.md"
+    }
+  ],
+  "commands": [
+    {
+      "name": "cadence-setup",
+      "description": "Configure cadence contexts, spaces, calendar, and connectors.",
+      "path": "runtime/opencode/commands/cadence-setup.md"
+    },
+    {
+      "name": "cadence-plan",
+      "description": "Plan day, week, month, quarter, or year with calendar capacity. [day|week|month|quarter|year] [context]",
+      "path": "runtime/opencode/commands/cadence-plan.md"
+    },
+    {
+      "name": "cadence-review",
+      "description": "Review a period, sweep notes, graduate inbox items, and reflect. [day|week|month|quarter|year] [context]",
+      "path": "runtime/opencode/commands/cadence-review.md"
+    }
+  ],
+  "agents": []
+}

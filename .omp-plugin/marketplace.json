@@ -239,6 +239,26 @@
         "quality",
         "greptile"
       ]
+    },
+    {
+      "name": "cadence",
+      "description": "Cross-harness personal planning and review across day, week, month, quarter, and year horizons with calendar-anchored capacity, read-only connectors, Things 3, and multi-space Capacities",
+      "version": "1.0.0",
+      "author": {
+        "name": "Krishnaswamy Subramanian"
+      },
+      "source": "./dist/omp/plugins/cadence",
+      "category": "productivity",
+      "tags": [
+        "planning",
+        "review",
+        "daily",
+        "weekly",
+        "calendar",
+        "things3",
+        "capacities",
+        "productivity"
+      ]
     }
   ]
 }
