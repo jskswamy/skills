@@ -32,7 +32,7 @@ When `things.enabled: true` and `things_*` MCP tools are available:
 
 ## Built-In & Generic Signal Connectors
 
-- **`markdown-dir`:** Expand `~`; if path is missing, skip with warning. If `git_backed: true` and `.git` exists, scan `git status --porcelain` plus `git log --since="<cursor>" --name-only --pretty=format:`; otherwise fall back to file mtime. Cap at `max_markdown_files` and `max_file_bytes` per file. Extract action items when `extract_actions: true`; offer Capacities object promotion using `promote_object_type` during review runs.
+- **`markdown-dir`:** Expand `~`; if path is missing, skip with warning. If `git_backed: true` and `.git` exists, scan `git status --porcelain` plus `git log --since="<cursor>" --name-only --pretty=format:`; otherwise fall back to file mtime. Cap at `max_markdown_files` and `max_file_bytes` per file. Extract action items when `extract_actions: true`; offer Capacities object promotion using `promote_object_type` during `/cadence:review`.
 - **`github`:** Read-only `gh` queries (assigned issues, review-requested PRs, authored open PRs), filtered by `orgs` if non-empty (or all authenticated repos if `[]`), capped at `max_items_per_connector`.
 - **`beads`:** Read-only `bd ready --json` and `bd list --status=in_progress --json` per path in `repos[]` (if `[]`, inspect cwd only if `.beads/` exists, else skip).
 - **Generic `mcp`:** Strictly read-only — invoke **only** tools listed in `read_tools` (if empty, skip as `not configured`).

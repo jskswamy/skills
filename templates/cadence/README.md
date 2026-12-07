@@ -5,6 +5,8 @@ Cross-harness personal planning and review plugin for `jskswamy/skills`. Brings 
 ## Skills
 
 - `/cadence:setup` — Interactive setup and reconfiguration of `${XDG_CONFIG_HOME:-$HOME/.config}/cadence/config.yaml` (hidden from model auto-invocation).
+- `/cadence:plan [day|week|month|quarter|year] [context]` — Forward-looking planning (defaults to `day`, all enabled contexts). Checks Google Calendar free blocks, gathers enabled read-only signals, auto-routes by context, and previews all proposed writes before persisting.
+- `/cadence:review [day|week|month|quarter|year] [context]` — Backward-looking reflection & cleanup (defaults to `day` / EOD, all enabled contexts). Sweeps local meeting notes, graduates non-actionable Things 3 Inbox items into Capacities objects safely, rolls unfinished tasks, and writes per-space reflections behind the same confirmation gate.
 
 ## Key Invariants
 
@@ -16,15 +18,15 @@ Cross-harness personal planning and review plugin for `jskswamy/skills`. Brings 
 
 See `docs/command-skill-map.md` for full invocation forms across harnesses.
 
-| Harness | Hidden `setup` |
-|---|---|
-| Claude Code | `/cadence:setup` |
-| Antigravity | `/cadence:setup` |
-| OpenCode | `/cadence-setup` (`autoinvoke: false`) |
-| omp | `/skill:cadence-setup` |
-| Codex | `$cadence:setup` (hidden via `agents/openai.yaml`) |
-| Pi | `/skill:cadence-setup` |
-| Agent Plugins | Portable skill |
+| Harness | `plan` / `review` | Hidden `setup` |
+|---|---|---|
+| Claude Code | `/cadence:plan`, `/cadence:review` | `/cadence:setup` |
+| Antigravity | `/cadence:plan`, `/cadence:review` | `/cadence:setup` |
+| OpenCode | `/cadence-plan`, `/cadence-review` | `/cadence-setup` (`autoinvoke: false`) |
+| omp | `/cadence:plan`, `/cadence:review` | `/skill:cadence-setup` |
+| Codex | `$cadence:plan`, `$cadence:review` | `$cadence:setup` (hidden via `agents/openai.yaml`) |
+| Pi | `/cadence-plan`, `/cadence-review` | `/skill:cadence-setup` |
+| Agent Plugins | Portable skills | Portable skill |
 
 ## Relationship to Sibling Plugins
 
