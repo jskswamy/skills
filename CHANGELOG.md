@@ -2,6 +2,66 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.9.0] - 2026-12-07
+
+### Added
+
+- Add cadence plugin scaffold and setup skill
+
+Introduce the standalone cadence plugin for cross-harness personal
+planning and review across all seven supported harnesses without
+storing any user-specific configuration in this public repository.
+
+Register cadence in registry.json, add shared progressive-disclosure
+templates under templates/cadence/ (config schema, horizon profiles,
+read-only connectors, confirmation gate, and README), and implement
+cadence:setup to create or update XDG config interactively.
+- Add cadence:plan skill for horizon planning
+
+Implement the cadence:plan skill supporting day, week, month, quarter,
+and year horizons with optional context scoping across all harnesses.
+
+Check Google Calendar free focus blocks first in the active timezone,
+gather bounded read-only signals per context, auto-route shared items
+safely with an explicit Unrouted bucket, upsert per-space Capacities
+periodic notes, and gate all writes behind one confirmation preview.
+- Add cadence:review skill for reflection and triage
+
+Implement the cadence:review skill across day, week, month, quarter,
+and year horizons with meeting-note sweeps, safe Things 3 Inbox
+graduation, unfinished task rollover, and per-space reflections.
+
+Persist Capacities writes first via cap -s <space> and verify exit
+status before marking graduated Things 3 Inbox items complete, keeping
+all writes behind the single grouped confirmation preview. Update the
+plugin README and connector docs with the full three-skill surface.
+- Add cadence privacy guard test and safety evals
+
+Add automated tests under tests/build/cadence-privacy.test.mjs to
+reject hardcoded user home paths or personal emails across cadence
+files and to assert XDG config, confirmation-gate, shell-safety,
+upsert, and size-limit invariants.
+
+Add evals/cadence/ behavioral scenarios covering missing config,
+cancellation with zero writes, safe Inbox graduation, graceful CLI
+degradation, and weekly periodic-note upsert.
+
+### Other
+
+- Harden cadence paths, security, and docs
+
+Update cadence skill template references from templates/cadence/ to
+../../templates/ so installed plugins across all seven harnesses resolve
+shared contracts cleanly, and add a withTempBuild test verifying them.
+
+Harden untrusted-input handling across cadence templates and setup:
+replace fixed EOF heredocs with private mktemp stdin files or random
+delimiters, add gwscli title escaping, guard markdown-dir against
+symlinks via realpath, restrict MCP read_tools to exact names, require
+exact title matching on periodic-note upsert, and write config.yaml
+atomically with 700/600 permissions. Sync README.md, command-skill-map,
+and schema docs.
+
 ## [3.8.0] - 2026-12-02
 
 ### Added
