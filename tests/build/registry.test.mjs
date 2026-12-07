@@ -52,6 +52,7 @@ test("registry lists all current marketplace plugins", async () => {
     registry.plugins.map((plugin) => plugin.name).sort(),
     [
       "bivouac",
+      "cadence",
       "codebase",
       "commit-tools",
       "craft",

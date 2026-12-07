@@ -789,6 +789,67 @@
           "enabled": true
         }
       }
+    },
+    {
+      "name": "cadence",
+      "description": "Cross-harness personal planning and review across day, week, month, quarter, and year horizons with calendar-anchored capacity, read-only connectors, Things 3, and multi-space Capacities",
+      "version": "1.0.0",
+      "author": {
+        "name": "Krishnaswamy Subramanian"
+      },
+      "category": "productivity",
+      "tags": [
+        "planning",
+        "review",
+        "daily",
+        "weekly",
+        "calendar",
+        "things3",
+        "capacities",
+        "productivity"
+      ],
+      "resources": {
+        "skills": [
+          "cadence/setup"
+        ],
+        "agents": [],
+        "hooks": [],
+        "templates": [
+          "cadence/config-schema.md",
+          "cadence/horizons.md",
+          "cadence/connectors.md",
+          "cadence/confirmation-gate.md"
+        ],
+        "extra": [
+          {
+            "from": "templates/cadence/README.md",
+            "to": "README.md"
+          }
+        ]
+      },
+      "harnesses": {
+        "claude-code": {
+          "enabled": true
+        },
+        "antigravity": {
+          "enabled": true
+        },
+        "opencode": {
+          "enabled": true
+        },
+        "pi": {
+          "enabled": true
+        },
+        "codex": {
+          "enabled": true
+        },
+        "agent-plugins": {
+          "enabled": true
+        },
+        "omp": {
+          "enabled": true
+        }
+      }
     }
   ]
 }
