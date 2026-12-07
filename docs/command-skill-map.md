@@ -44,6 +44,9 @@ plugin name. Model-only skills (`user-invocable: false`) have no entry.
 | `/study:recall` | `$study:recall` | `/study-recall` |
 | `/study:setup` | `$study:setup` | `/study-setup` |
 | `/refactor:scan` | `$refactor:scan` | `/refactor-scan` |
+| `/cadence:plan` | `$cadence:plan` | `/cadence-plan` |
+| `/cadence:review` | `$cadence:review` | `/cadence-review` |
+| `/cadence:setup` *(hidden; `/skill:cadence-setup` on omp)* | `$cadence:setup` | `/skill:cadence-setup` *(Pi)*, `/cadence-setup` *(OpenCode)* |
 
 `commit-tools:review-commits` and `commit-tools:validate-commits` take
 `--unattended`; for example `/skill:commit-tools-review-commits --unattended --base <ref>`

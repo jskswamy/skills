@@ -24,35 +24,40 @@ Arguments: `[horizon] [context]` (both optional; defaults to `day` and all enabl
 
 ## Capacities Upsert & Idempotency (`cap` CLI)
 
-Discover `cap` via: `CAP=$(command -v cap 2>/dev/null || echo "$HOME/.local/bin/cap")`.
+Resolve `CAP` from `capacities.cli` in `config.yaml` (defaulting to `cap` via `PATH` or `$HOME/.local/bin/cap`):
+```bash
+CAP_BIN="${CAPACITIES_CLI:-cap}"
+CAP=$(command -v "$CAP_BIN" 2>/dev/null || echo "$HOME/.local/bin/cap")
+```
+
+**Safe stdin payload rule (never use a fixed `<<'EOF'` delimiter):** Write untrusted markdown to a private temp file (`tmpfile=$(mktemp)` with `chmod 600 "$tmpfile"`) via a non-shell file tool (or a collision-checked random delimiter `CADENCE_EOF_<random-hex>` verified absent from the payload), redirect `< "$tmpfile"`, and `rm -f "$tmpfile"` immediately after `cap` exits.
 
 - **Daily Note (`day`):**
   ```bash
-  "$CAP" -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp - <<'EOF'
-  ## Morning Plan (HH:MM)
-  ...
-  EOF
+  "$CAP" -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp - < "$tmpfile"
   ```
   On same-day re-runs, label the appended heading clearly (`## Replan (HH:MM)` or `## EOD Review (HH:MM)`) so it never looks like a blind duplicate.
 
-- **Periodic Notes (`week`, `month`, `quarter`, `year`) — Search-Before-Create:**
-  1. If `periodic_types.<horizon>` is configured for that space, search first:
+- **Periodic Notes (`week`, `month`, `quarter`, `year`) — Exact-Title Search-Before-Create:**
+  1. If `periodic_types.<horizon>` is configured for that space, search first and filter JSON results for an **exact title match** (`title == "<period-key>"`) — never append on a loose substring match:
      ```bash
      "$CAP" -s "<space>" search "<period-key>" -t "<type>" --json
      ```
-  2. **Found:** append to the existing object so `plan` and `review` update the same period note:
+     If multiple exact matches exist, surface them in the confirmation preview for user selection.
+  2. **Exact match found:** append to that object so `plan` and `review` update the same period note:
      ```bash
-     "$CAP" -s "<space>" append --markdown - "<objectId>" <<'EOF'
-     ...
-     EOF
+     "$CAP" -s "<space>" append --markdown - "<objectId>" < "$tmpfile"
      ```
-  3. **Absent:** resolve `structureId` via `"$CAP" -s "<space>" types --json` and create:
+  3. **No exact match:** resolve `structureId` via `"$CAP" -s "<space>" types --json` and create (with `title: <period-key>` frontmatter):
      ```bash
-     "$CAP" -s "<space>" create -t "<structureId>" --markdown - <<'EOF'
-     ---
-     title: <period-key>
-     ---
-     ...
-     EOF
+     "$CAP" -s "<space>" create -t "<structureId>" --markdown - < "$tmpfile"
      ```
-  4. **Type omitted:** fall back to `"$CAP" -s "<space>" daily-note --date <period-start-date> --no-timestamp -`.
+  4. **Type omitted:** fall back to `"$CAP" -s "<space>" daily-note --date <period-start-date> --no-timestamp - < "$tmpfile"`.
+
+- **Object Graduation (Inbox notes or Meeting summaries → Capacities):**
+  Inspect schema, validate frontmatter, then create:
+  ```bash
+  "$CAP" -s "<space>" types "<type>" --json
+  "$CAP" -s "<space>" validate --type "<type>" --json < "$tmpfile"
+  "$CAP" -s "<space>" create -t "<structureId>" --markdown - < "$tmpfile"
+  ```

@@ -10,7 +10,7 @@ metadata:
 
 Create or update `${XDG_CONFIG_HOME:-$HOME/.config}/cadence/config.yaml`. All personal spaces, accounts, folders, and connector settings live strictly under XDG config — never write personal configuration inside any repository.
 
-Read `templates/cadence/config-schema.md` for the authoritative schema and defaults.
+Read `../../templates/config-schema.md` (relative to this skill file) for the authoritative schema and defaults.
 
 ## Step 1: Detect Existing Config & Local Tools
 
@@ -20,9 +20,10 @@ Read `templates/cadence/config-schema.md` for the authoritative schema and defau
    ```
    If `CONFIG_PATH` exists, read it and preserve any existing settings the user chooses not to change (reconfiguration mode).
 
-2. Probe available local CLIs (never fail if optional tools are missing):
+2. Probe available local CLIs (respecting any configured `capacities.cli`, never failing if optional tools are missing):
    ```bash
-   CAP=$(command -v cap 2>/dev/null || echo "$HOME/.local/bin/cap")
+   CAP_BIN="${CAPACITIES_CLI:-cap}"
+   CAP=$(command -v "$CAP_BIN" 2>/dev/null || echo "$HOME/.local/bin/cap")
    [ -x "$CAP" ] && echo "cap: $CAP" || echo "cap: missing"
    for bin in gwscli gh bd; do
      command -v "$bin" >/dev/null 2>&1 && echo "$bin: ok" || echo "$bin: missing"
@@ -45,7 +46,7 @@ Ask the user (pre-filling current values when reconfiguring):
 
 For each context the user wants to add or edit:
 1. **Identity & routing:**
-   - `id` (short lowercase slug) and `description` (1-sentence scope used for semantic auto-routing)
+   - `id` (short lowercase slug), `enabled: true|false` (defaults to `true`), and `description` (1-sentence scope used for semantic auto-routing)
    - `routing.calendar_accounts` (matching `calendar.accounts[].id`) and optional `routing.keywords`
 2. **Capacities Space:**
    - Ask for `capacities.space` (exact space name used with `cap -s "<space>"`).
@@ -68,9 +69,14 @@ For each context the user wants to add or edit:
 
 1. Show the complete generated YAML for `CONFIG_PATH`.
 2. Ask for explicit confirmation before writing.
-3. On approval, create parent directory and write atomically:
+3. On approval, create the config directory with restrictive permissions, write to a private sibling temp file, and atomically replace `CONFIG_PATH`:
    ```bash
-   mkdir -p "$(dirname "$CONFIG_PATH")"
+   CONFIG_DIR="$(dirname "$CONFIG_PATH")"
+   mkdir -p "$CONFIG_DIR" && chmod 700 "$CONFIG_DIR"
+   TMP_CFG="$(mktemp "$CONFIG_DIR/config.yaml.tmp.XXXXXX")"
+   chmod 600 "$TMP_CFG"
+   # Write validated YAML to "$TMP_CFG" (via non-shell file tool or collision-checked random delimiter)
+   mv "$TMP_CFG" "$CONFIG_PATH"
    ```
-   Write `CONFIG_PATH` using a single-quoted heredoc (`<<'EOF'`), never echoing secrets to stdout.
+   Never echo secrets to stdout; remove `"$TMP_CFG"` on error.
 4. Report success and remind the user they can re-run `/cadence:setup` anytime to add or toggle contexts and connectors.

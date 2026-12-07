@@ -35,6 +35,7 @@ that harness's install tree under `dist/`. Only a release writes `dist/`, so
 | **Publishing and sketches** | `typst-notes:*`, `sketch-note:*` | Generate PDFs, shareable notes, diagrams, and Excalidraw sketches |
 | **Development environments** | `devenv:manage` | Initialize and maintain Nix development environments |
 | **Pre-push quality & security gate** | `gate:*` | Run local deterministic checks plus parallel threat-model, logic, hygiene, and doc-sync review |
+| **Personal planning & review** | `cadence:*` | Plan and review day-to-year horizons with calendar capacity, read-only connectors, Things 3, and multi-space Capacities |
 | **Refactoring** | `refactor:scan` | Find refactoring opportunities and turn them into reviewable findings |
 
 ## Choose by task
@@ -58,6 +59,9 @@ that harness's install tree under `dist/`. Only a release writes `dist/`, so
 | Initialize a Nix dev environment | `devenv:manage` |
 | Vet local changes for security, logic, hygiene, and doc sync before pushing | `gate:check` |
 | Scaffold optional `.gate.md` or `.greptile/` review rules and custom reviewers | `gate:setup` |
+| Plan a day, week, month, quarter, or year against calendar capacity | `cadence:plan` |
+| Wrap up a period, sweep meeting notes, and graduate Things 3 Inbox items | `cadence:review` |
+| Configure cadence contexts, spaces, calendar, and read-only connectors | `cadence:setup` |
 | Scan for refactoring opportunities | `refactor:scan` |
 
 ## Install
@@ -253,6 +257,25 @@ Safe workflows for disposable remote coding-agent sessions with bivouac
 bivouac:session
 ```
 [View documentation](./templates/bivouac/README.md)
+
+
+### cadence
+
+Cross-harness personal planning and review across day, week, month, quarter, and year horizons with calendar-anchored capacity, read-only connectors, Things 3, and multi-space Capacities
+
+**Claude Code:**
+
+```text
+/plugin install cadence@skills
+```
+**Skills:**
+
+```text
+cadence:setup
+cadence:plan
+cadence:review
+```
+[View documentation](./templates/cadence/README.md)
 
 
 ### codebase

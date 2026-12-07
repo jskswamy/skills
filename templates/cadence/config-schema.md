@@ -39,6 +39,7 @@ limits:
 
 contexts:
   - id: work
+    enabled: true             # optional, defaults to true; set false to skip in multi-context runs
     description: "Day-job engineering, meetings, sprints, PRs, and team docs"
     capacities:
       space: "<work-space>"
@@ -66,10 +67,11 @@ contexts:
       - type: mcp             # generic read-only MCP connector (e.g. jira, confluence, slack, discord)
         name: "jira"
         enabled: false
-        read_tools: []        # explicit allowlist of read-only MCP tool names/prefixes
+        read_tools: []        # explicit allowlist of exact read-only MCP tool names (no prefixes)
         hint: "Assigned open issues and recent mentions"
 
   - id: personal
+    enabled: true             # optional, defaults to true
     description: "Personal life, side projects, errands, and learning"
     capacities:
       space: "<personal-space>"
