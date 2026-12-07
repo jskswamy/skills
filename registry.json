@@ -810,7 +810,8 @@
       ],
       "resources": {
         "skills": [
-          "cadence/setup"
+          "cadence/setup",
+          "cadence/plan"
         ],
         "agents": [],
         "hooks": [],

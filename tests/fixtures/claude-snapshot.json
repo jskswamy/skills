@@ -19,6 +19,7 @@
   "dist/claude-code/plugins/bivouac/skills/session/references/start.md": "41a52d22c9b50e5cf66355b1067015f668e22e2c655377f18b6061445f6b2d03",
   "dist/claude-code/plugins/cadence/.claude-plugin/plugin.json": "ae1d501c6e6a95f27db59b222e900950c2f8500558657d1bfb9b4d62f0ce9eb7",
   "dist/claude-code/plugins/cadence/README.md": "4269cf40dcd0a212162bb6a198e0fecaace86f7226e76f12a06b34f7dadd2356",
+  "dist/claude-code/plugins/cadence/skills/plan/SKILL.md": "598cc8e5efc206b5258ebe6e749743c89353a406fbdc8d68bea487d559db4fa1",
   "dist/claude-code/plugins/cadence/skills/setup/SKILL.md": "a745ee5a6cc7805c2429589d361f668bef7435b3f3dbdf4327f0fd4483f4e575",
   "dist/claude-code/plugins/cadence/templates/config-schema.md": "b37bd45ce8257ad1fe1e579bf556d9d84f22b28f8a31a646cbd8a6334070f99d",
   "dist/claude-code/plugins/cadence/templates/confirmation-gate.md": "8ff8518aa7254703e654cb68d089725b4a4e9c33a5028787f8d515f2017f8c26",
