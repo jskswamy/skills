@@ -54,10 +54,21 @@ CAP=$(command -v "$CAP_BIN" 2>/dev/null || echo "$HOME/.local/bin/cap")
      ```
   4. **Type omitted:** fall back to `"$CAP" -s "<space>" daily-note --date <period-start-date> --no-timestamp - < "$tmpfile"`.
 
-- **Object Graduation (Inbox notes or Meeting summaries → Capacities):**
-  Inspect schema, validate frontmatter, then create:
-  ```bash
-  "$CAP" -s "<space>" types "<type>" --json
-  "$CAP" -s "<space>" validate --type "<type>" --json < "$tmpfile"
-  "$CAP" -s "<space>" create -t "<structureId>" --markdown - < "$tmpfile"
-  ```
+- **Object Graduation & Graph Linking (Inbox notes or Meeting summaries → Capacities):**
+  Capacities is an object-based second brain — never dump flat unlinked text when matching People, Projects, or Tags exist in the space:
+  1. Inspect writable fields (`entity`, `date`, `label`, `boolean`):
+     ```bash
+     "$CAP" -s "<space>" types "<type>" --json
+     ```
+  2. Resolve mentioned entities (People, Projects, Tags, Organisations) in the target space via bounded search:
+     ```bash
+     "$CAP" -s "<space>" search "<name>" --json
+     ```
+     Include all matched `OBJECT_ID`s (and any proposed new entities or scalar properties like `Date`) in the Confirmation Preview.
+  3. On approval, validate, create, then wire entity links and scalar properties:
+     ```bash
+     "$CAP" -s "<space>" validate --type "<type>" --json < "$tmpfile"
+     OBJECT_ID=$("$CAP" -s "<space>" create -t "<structureId>" --markdown - < "$tmpfile")
+     "$CAP" -s "<space>" link "$OBJECT_ID" "<propertyKey>" <targetId1> [targetId2...]
+     "$CAP" -s "<space>" update "$OBJECT_ID" "<propertyKey>" "<value>"
+     ```

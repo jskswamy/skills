@@ -35,7 +35,7 @@ For each in-scope context, gather bounded read-only inputs since `last_runs.revi
 
 1. **Things 3 Inbox Triage:**
    - **Actionable task:** stays in Things 3 — route to the right `things.area` and propose `when` / `deadline`.
-   - **Knowledge / note / idea:** propose graduating directly to Capacities via `cap -s "<space>" validate` + `create --markdown -` (do **not** delegate batch multi-space writes to `/jot:capture`; mention `/jot:capture` only if the user asks for deep single-item URL/article extraction separately).
+   - **Knowledge / note / idea:** propose graduating directly to Capacities via `cap -s "<space>" validate` + `create --markdown -`, **resolving existing People/Projects/Tags via `cap -s "<space>" search` and proposing `cap -s "<space>" link` / `update` properties** per `../../templates/horizons.md` so objects connect into the graph (do **not** delegate batch multi-space writes to `/jot:capture`; mention `/jot:capture` only if the user asks for deep single-item URL/article extraction separately).
 2. **Meeting Notes & Signals:** Auto-route extracted action items (→ Things 3) and structured summaries (→ Capacities `promote_object_type`) to each context's space.
 3. **Unmatched / Ambiguous Items:** Place under **`Unrouted — pick context`** — never silently assign a potentially confidential item to another space.
 4. **Rollover & Reflection:** Propose rescheduling unfinished Things 3 tasks cleanly, pruning stale items on `month`+, and drafting concise per-space reflections:
@@ -48,7 +48,7 @@ Follow `../../templates/confirmation-gate.md` strictly:
 1. Present the single grouped preview (Connector status, Capacities writes grouped by Space, Things 3 writes & Inbox graduations, Unrouted items, and Rollover/Pruned items).
 2. **Wait for explicit user confirmation.** On cancel: 0 writes, `state.json` untouched.
 3. Execute approved writes in strict order using a private `mktemp` file (`chmod 600`, redirected via `< "$tmpfile"`, deleted immediately after) or collision-checked random delimiter — never a fixed `<<'EOF'` delimiter:
-   - **Capacities first:** run `validate` (for typed objects) and `create|append|daily-note`; verify exit code `0` and capture `OBJECT_ID`.
+   - **Capacities first:** run `validate` (for typed objects), `create|append|daily-note`, and approved `link` / `update` calls; verify exit code `0` and capture `OBJECT_ID`.
    - **Things 3 second:** for Inbox graduations, call `things_edit_item(completed: true)` **only** for items whose Capacities save succeeded. If a Capacities write failed, leave the Things 3 Inbox item untouched.
 4. Advance `last_runs.review.<horizon>.<context_id>` in `state.json` **only** for contexts whose approved writes all succeeded.
 5. Print the **Post-Commit Ledger** (`Succeeded`, `Failed`, `Skipped`), and optionally offer to run `/cadence:plan` for the next period.
