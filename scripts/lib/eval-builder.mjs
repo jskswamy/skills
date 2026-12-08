@@ -10,7 +10,7 @@ import { derivedId, referencePairs, rewriteReferences } from "./transforms/names
 const MODELS_CONFIG_PATH = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "evals", "models.json");
 const MODELS_CONFIG = JSON.parse(readFileSync(MODELS_CONFIG_PATH, "utf8"));
 
-export const DEFAULT_HARNESSES = ["claude-code", "codex"];
+export const DEFAULT_HARNESSES = ["claude-code", "antigravity"];
 export const DEFAULT_MODELS = MODELS_CONFIG.models;
 export const DEFAULT_JUDGE = MODELS_CONFIG.judge;
 

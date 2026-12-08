@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Usage: npm run eval -- [plugin ...] [--suite all|triggers|behavioral]
-//   [--harness claude-code,codex] [--models openrouter:...] [--judge openrouter:...]
+//   [--harness claude-code,antigravity] [--models openrouter:...] [--judge openrouter:...]
 //   [--max-concurrency 4] [--repeat 1] [--dry-run] [-- <extra promptfoo flags>]
 import { spawnSync } from "node:child_process";
 import { mkdir, readdir } from "node:fs/promises";

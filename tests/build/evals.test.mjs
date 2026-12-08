@@ -179,9 +179,9 @@ test("eval CLI --dry-run succeeds offline without OPENROUTER_API_KEY and live mo
   const dryRunDir = join(EVALS_ROOT, "results", "dry-run");
   const expectedFiles = [
     "cadence-triggers-claude-code.json",
-    "cadence-triggers-codex.json",
+    "cadence-triggers-antigravity.json",
     "cadence-behavioral-claude-code.json",
-    "cadence-behavioral-codex.json",
+    "cadence-behavioral-antigravity.json",
   ];
 
   try {
