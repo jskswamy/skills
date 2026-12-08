@@ -84,6 +84,8 @@ test("cadence skills enforce XDG config, confirmation gate, shell safety, and si
   assert.match(horizons, /capacities:\/\//, "horizons template must specify Capacities deep links for objects and Things 3 notes");
   assert.match(horizons, /## Focus/, "horizons template must define calm Daily Note micro-templates without timestamps");
   assert.match(horizons, /## Wrap-up/, "horizons template must define calm Daily Note wrap-up micro-template");
+  assert.match(horizons, /Strict Space Isolation/, "horizons template must enforce strict space isolation");
+  assert.match(gate, /Strict Space Isolation/, "confirmation gate must enforce strict space isolation");
   assert.doesNotMatch(plan, /Morning Plan \(HH:MM\)/, "cadence:plan must not use robotic timestamped headings");
   assert.doesNotMatch(review, /EOD Review \(HH:MM\)/, "cadence:review must not use robotic timestamped headings");
   assert.match(connectors, /realpath/, "connectors template must guard markdown-dir against symlink traversal");

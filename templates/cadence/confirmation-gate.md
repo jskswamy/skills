@@ -8,6 +8,7 @@ Route items from shared sources (Things 3 Inbox, shared calendar, multi-context 
 3. **Calendar account:** Matches `contexts[].routing.calendar_accounts` (single source of truth).
 4. **Semantic / keyword:** Matches `contexts[].routing.keywords` or `contexts[].description`.
 5. **Unmatched or multi-match ambiguity:** **Never silently default** a potentially confidential item into another space. Place it under **`Unrouted — pick context`** in the preview so the user assigns its space before any write.
+6. **Strict Space Isolation:** Never mix items, people, projects, or tags from different contexts into the same Capacities space's Daily or Periodic Note.
 
 ## Universal Confirmation Gate (Hard Invariant)
 

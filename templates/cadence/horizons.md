@@ -37,6 +37,7 @@ Arguments: `[horizon] [context]` (both optional; defaults to `day` and all enabl
 3. **Active voice, zero AI cheerleading.** Write like a sharp engineer leaving a note for future-you ("Cut [[Project X]] scope to unblock launch", not "Made solid progress aligning stakeholders"). Ban filler openers ("Today was productive", "Key highlights include").
 4. **Resolve entities before drafting *any* note.** Run bounded `cap -s "<space>" search "<name>" --json` for mentioned People, Projects, Pages, and existing Tags so every inline `[[Object Title]]` (or `[Title](capacities://<spaceId>/<objectId>)`) and inline `#Tag` resolves to a real entity. Never invent tags ad hoc or dump footer tag lists. Use clickable Markdown links (`[repo#123 — Title](url)`) for load-bearing external PRs/docs only.
 5. **Topic-first evergreen titles & zero duplicate metadata.** Never name graduated objects `Meeting notes YYYY-MM-DD` or raw Inbox scraps (`look into X`). Use `<Topic> — <Decision or Focus>` for Meetings and crisp noun phrases for Pages. On typed objects, **never repeat** `Date`, `Attendees`, `Projects`, or `Tags` in the markdown body when they are set via `cap link` / `update`.
+6. **Strict Space Isolation.** Never mention, link, or cross-reference items, people, projects, or tags from one context/space inside another space's Daily or Periodic Note. Keep each space's notes 100% scoped to its own domain.
 
 ## Note Micro-Templates
 
