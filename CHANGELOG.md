@@ -2,6 +2,26 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.9.1] - 2026-12-08
+
+### Added
+
+- Add Capacities entity linking to cadence skills
+
+Require cadence:plan and cadence:review to inspect writable entity and
+scalar fields, search the target Capacities space for existing People,
+Projects, and Tags, surface proposed links and properties in the
+Confirmation Preview, and execute cap link and update after object
+creation instead of writing unlinked text.
+
+### Other
+
+- Document gwscli OAuth setup in cadence README
+- Use verified gwscli calendar flags in cadence
+- Make cadence daily notes graph-linked
+- Upgrade cadence notes with PKM and GTD templates
+- Enforce strict space isolation in cadence notes
+
 ## [3.9.0] - 2026-12-07
 
 ### Added
