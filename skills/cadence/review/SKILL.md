@@ -35,12 +35,14 @@ For each in-scope context, gather bounded read-only inputs since `last_runs.revi
 
 1. **Things 3 Inbox Triage:**
    - **Actionable task:** stays in Things 3 — route to the right `things.area` and propose `when` / `deadline`.
-   - **Knowledge / note / idea:** propose graduating directly to Capacities via `cap -s "<space>" validate` + `create --markdown -`, **resolving existing People/Projects/Tags via `cap -s "<space>" search` and proposing `cap -s "<space>" link` / `update` properties** per `../../templates/horizons.md` so objects connect into the graph (do **not** delegate batch multi-space writes to `/jot:capture`; mention `/jot:capture` only if the user asks for deep single-item URL/article extraction separately).
-2. **Meeting Notes & Signals:** Auto-route extracted action items (→ Things 3) and structured summaries (→ Capacities `promote_object_type`) to each context's space.
+   - **Knowledge / note / idea:** follow `../../templates/horizons.md` (search-before-create to append to an existing evergreen `Page` when matched; topic-first evergreen titles; no duplicate prose metadata; resolve People/Projects/Tags via `cap search` and propose `cap link`/`update`). Do **not** delegate batch multi-space writes to `/jot:capture` (mention `/jot:capture` only for deep single-item URL/article extraction).
+2. **Meeting Notes & Signals:** Distill meeting notes into the `Meeting` micro-template (TL;DR, Decisions, Open questions, Waiting on — route *your* actions to Things 3; keep others' commitments in the Meeting note). Curate external signals into outcomes/decisions — never dump raw connector lists.
 3. **Unmatched / Ambiguous Items:** Place under **`Unrouted — pick context`** — never silently assign a potentially confidential item to another space.
-4. **Rollover & Reflection:** Propose rescheduling unfinished Things 3 tasks cleanly, pruning stale items on `month`+, and drafting concise, graph-linked per-space reflections (using `[[Object Title]]`, `#Tag`, and clickable Markdown URLs — never re-dumping Things 3 checklists or flat object titles):
-   - `day`: append `## EOD Review (HH:MM)` via `cap -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp -`.
-   - `week`+: search for `<period-key>` first (`cap -s "<space>" search`) and `append` only on an exact title match (or `create` if absent, falling back to `daily-note` if `periodic_types.<horizon>` is unset).
+4. **3-Way GTD Rollover & Graph-Linked Synthesis:**
+   - For every unfinished Things 3 `Today` item, propose a 3-way disposition: **Tomorrow**, **Defer** (`Anytime`/`Upcoming`/`Someday`), or **Drop / Rescope** (flagging overdue or repeatedly rolled-over items). On `week`, also surface **stalled Things 3 Projects** (no next action / overdue) and preview next week's calendar crunch.
+   - Draft concise, graph-linked reflections following the editorial rules, abstraction ladder, and micro-templates in `../../templates/horizons.md` (skip quiet spaces with no real signal):
+     - `day`: append `## Wrap-up` (<= 8 lines, no `(HH:MM)` timestamp; Moved / Decided / Open) via `cap -s "<space>" daily-note --date YYYY-MM-DD --no-timestamp -`.
+     - `week`+: exact-title `cap -s "<space>" search` for `<period-key>` and `append` the horizon's Review Bookend (`## Week in review`, `## Monthly synthesis` with Evergreen `[[Page]]` candidates, `## Quarterly retro`, `## Year in review`), or `create` if absent (falling back to `daily-note` if `periodic_types.<horizon>` is unset).
 
 ## Step 4: Universal Confirmation Gate & Safe Graduation Commit
 

@@ -82,6 +82,10 @@ test("cadence skills enforce XDG config, confirmation gate, shell safety, and si
   assert.match(horizons, /exact title match/i, "horizons template must require exact title verification before periodic upsert");
   assert.match(horizons, /link "\$OBJECT_ID"/, "horizons template must enforce entity graph linking");
   assert.match(horizons, /capacities:\/\//, "horizons template must specify Capacities deep links for objects and Things 3 notes");
+  assert.match(horizons, /## Focus/, "horizons template must define calm Daily Note micro-templates without timestamps");
+  assert.match(horizons, /## Wrap-up/, "horizons template must define calm Daily Note wrap-up micro-template");
+  assert.doesNotMatch(plan, /Morning Plan \(HH:MM\)/, "cadence:plan must not use robotic timestamped headings");
+  assert.doesNotMatch(review, /EOD Review \(HH:MM\)/, "cadence:review must not use robotic timestamped headings");
   assert.match(connectors, /realpath/, "connectors template must guard markdown-dir against symlink traversal");
   assert.match(connectors, /exact tool names/i, "connectors template must restrict generic MCP read_tools to exact names");
   assert.match(gate, /Zero writes to Capacities, Things 3, or Google Calendar/i, "confirmation gate must forbid unapproved writes");
