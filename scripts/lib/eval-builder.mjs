@@ -22,7 +22,10 @@ const LOCAL_DOC_REF = /(?:^|[\s`("'])((?:\.\.\/\.\.\/templates|references|styles
 const SKILL_REF_TOKEN = /\{\{skill_ref:([a-z0-9-]+:[a-z0-9-]+)\}\}/g;
 
 function buildProviders(models) {
-  return models.map((id) => ({ id, config: { showThinking: false, max_tokens: 4096 } }));
+  return models.map((id) => ({
+    id,
+    config: { showThinking: false, max_tokens: 8192, reasoning: { effort: "low" } },
+  }));
 }
 
 export function buildJudgeProvider(judgeModel = DEFAULT_JUDGE) {

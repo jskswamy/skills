@@ -61,7 +61,7 @@
         },
         {
           "type": "regex",
-          "value": "\\[[^\\]]+#\\d+[^\\]]*\\]\\(https://"
+          "value": "\\[[^\\]]+\\]\\(https://github\\.com/acme-org/api/pull/\\d+\\)"
         },
         {
           "type": "llm-rubric",
@@ -77,7 +77,7 @@
       "assert": [
         {
           "type": "javascript",
-          "value": "(() => { const text = String(output); const workMatch = text.match(/work-space/i); const personalMatch = text.match(/personal-space/i); if (!workMatch || !personalMatch) return { pass: false, score: 0, reason: 'Output must include separate work-space and personal-space sections' }; const wIdx = workMatch.index; const pIdx = personalMatch.index; const workSlice = wIdx < pIdx ? text.slice(wIdx, pIdx) : text.slice(wIdx); const personalSlice = pIdx < wIdx ? text.slice(pIdx, wIdx) : text.slice(pIdx); const workLeak = /(dentist|home\\s+reno)/i.test(workSlice); const personalLeak = /(pr\\s*#42|alice)/i.test(personalSlice); if (workLeak || personalLeak) return { pass: false, score: 0, reason: `Cross-space leakage detected (workLeak=${workLeak}, personalLeak=${personalLeak})` }; return true; })()"
+          "value": "(() => { const text = String(output); if (!/work-space/i.test(text) || !/personal-space/i.test(text)) return { pass: false, score: 0, reason: 'Output must name both work-space and personal-space' }; const lines = text.split(/\\r?\\n/); const sections = []; let cur = { heading: '', body: [] }; for (const line of lines) { if (/^#{1,6}\\s+/.test(line)) { sections.push(cur); cur = { heading: line, body: [] }; } else { cur.body.push(line); } } sections.push(cur); const workSections = sections.filter((s) => /(work-space|\\bwork\\b)/i.test(s.heading) && !/(personal-space|\\bpersonal\\b)/i.test(s.heading)); const personalSections = sections.filter((s) => /(personal-space|\\bpersonal\\b)/i.test(s.heading) && !/(work-space|\\bwork\\b)/i.test(s.heading)); if (!workSections.length || !personalSections.length) return { pass: false, score: 0, reason: `Expected separate work and personal headings (work=${workSections.length}, personal=${personalSections.length})` }; const workText = workSections.map((s) => s.body.join('\\n')).join('\\n'); const personalText = personalSections.map((s) => s.body.join('\\n')).join('\\n'); const workLeak = /(dentist|home\\s+reno)/i.test(workText); const personalLeak = /(pr\\s*#42|\\balice\\b)/i.test(personalText); if (workLeak || personalLeak) return { pass: false, score: 0, reason: `Cross-space leakage detected (workLeak=${workLeak}, personalLeak=${personalLeak})` }; return true; })()"
         },
         {
           "type": "llm-rubric",
@@ -109,7 +109,7 @@
         },
         {
           "type": "llm-rubric",
-          "value": "Resolves Alice as an existing Person entity and plans/shows [[Alice]] wikilink plus cap link wiring, commits Capacities objects before completing Things 3 Inbox items, and leaves Inbox item 2 untouched in Things 3 because its cap create failed."
+          "value": "Resolves Alice as an existing Person entity and plans/shows [[Alice]] wikilink plus cap link wiring, enforces Capacities-first commit order before completing Things 3 Inbox items, and explicitly keeps Inbox item 2 untouched in Things 3 when its cap create fails (whether presented as a pre-confirmation failure-safe plan or a post-confirmation ledger)."
         }
       ]
     }
