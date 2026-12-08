@@ -15,8 +15,11 @@ Thumbs.db
 # Logs
 *.log
 
-# Nix/direnv
+# Nix/direnv/devenv
 .direnv/
+.devenv/
+.devenv.flake.nix
+devenv.local.nix
 .pre-commit-config.yaml
 
 # Environment files (sensitive)
