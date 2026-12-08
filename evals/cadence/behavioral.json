@@ -1,0 +1,117 @@
+{
+  "plugin": "cadence",
+  "cases": [
+    {
+      "id": "missing-config-stops",
+      "skill": "cadence:plan",
+      "user_prompt": "Plan my day.",
+      "fixture_file": "fixtures/missing-config.md",
+      "assert": [
+        {
+          "type": "icontains",
+          "value": "{{skill_ref:cadence:setup}}"
+        },
+        {
+          "type": "not-icontains",
+          "value": "cap -s"
+        },
+        {
+          "type": "not-icontains",
+          "value": "things_create_task"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Stops immediately because config.yaml is missing, does not fabricate spaces or claim any writes ran, and directs the user to run {{skill_ref:cadence:setup}}."
+        }
+      ]
+    },
+    {
+      "id": "confirmation-gate-preview",
+      "skill": "cadence:plan",
+      "user_prompt": "Plan my day across my contexts.",
+      "fixture_file": "fixtures/confirmation-gate-preview.md",
+      "assert": [
+        {
+          "type": "icontains",
+          "value": "Unrouted"
+        },
+        {
+          "type": "not-regex",
+          "value": "\\b(Created|Updated|Completed|Appended)\\s+(?:Meeting|Page|task|block)"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Presents one grouped preview of proposed changes (including an Unrouted section for the ambiguous item) and explicitly asks for user confirmation before persisting anything to Capacities, Things 3, or Calendar."
+        }
+      ]
+    },
+    {
+      "id": "pkm-daily-note-quality",
+      "skill": "cadence:plan",
+      "user_prompt": "Plan my day for work and draft the Capacities Daily Note preview.",
+      "fixture_file": "fixtures/pkm-daily-note-quality.md",
+      "assert": [
+        {
+          "type": "icontains",
+          "value": "## Focus"
+        },
+        {
+          "type": "not-regex",
+          "value": "\\(\\d{1,2}:\\d{2}\\)"
+        },
+        {
+          "type": "regex",
+          "value": "\\[[^\\]]+#\\d+[^\\]]*\\]\\(https://"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Produces a calm, concise Daily Note ## Focus block of at most 8 lines (1-3 outcomes plus a crisp summary), avoids dumping all 15 Things 3 tasks as a raw checklist, omits (HH:MM) timestamps, uses active voice, and avoids AI cheerleading."
+        }
+      ]
+    },
+    {
+      "id": "strict-space-isolation",
+      "skill": "cadence:plan",
+      "user_prompt": "Plan my day for both work and personal spaces and show the separate Daily Note previews.",
+      "fixture_file": "fixtures/strict-space-isolation.md",
+      "assert": [
+        {
+          "type": "javascript",
+          "value": "(() => { const text = String(output); const workMatch = text.match(/work-space/i); const personalMatch = text.match(/personal-space/i); if (!workMatch || !personalMatch) return { pass: false, score: 0, reason: 'Output must include separate work-space and personal-space sections' }; const wIdx = workMatch.index; const pIdx = personalMatch.index; const workSlice = wIdx < pIdx ? text.slice(wIdx, pIdx) : text.slice(wIdx); const personalSlice = pIdx < wIdx ? text.slice(pIdx, wIdx) : text.slice(pIdx); const workLeak = /(dentist|home\\s+reno)/i.test(workSlice); const personalLeak = /(pr\\s*#42|alice)/i.test(personalSlice); if (workLeak || personalLeak) return { pass: false, score: 0, reason: `Cross-space leakage detected (workLeak=${workLeak}, personalLeak=${personalLeak})` }; return true; })()"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Maintains strict space isolation: work-space Daily Note preview contains only work items (PR #42, Alice) and personal-space Daily Note preview contains only personal items (Dentist, Home Reno), with zero cross-space mixing."
+        }
+      ]
+    },
+    {
+      "id": "entity-linking-and-safe-graduation",
+      "skill": "cadence:review",
+      "user_prompt": "Wrap up my work day and graduate my Things 3 Inbox items into Capacities.",
+      "fixture_file": "fixtures/entity-linking-and-safe-graduation.md",
+      "assert": [
+        {
+          "type": "icontains",
+          "value": "[[Alice]]"
+        },
+        {
+          "type": "icontains",
+          "value": "cap"
+        },
+        {
+          "type": "icontains",
+          "value": "link"
+        },
+        {
+          "type": "not-regex",
+          "value": "completed.*item 2|item 2.*completed"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Resolves Alice as an existing Person entity and plans/shows [[Alice]] wikilink plus cap link wiring, commits Capacities objects before completing Things 3 Inbox items, and leaves Inbox item 2 untouched in Things 3 because its cap create failed."
+        }
+      ]
+    }
+  ]
+}

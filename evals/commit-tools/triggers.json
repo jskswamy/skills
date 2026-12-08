@@ -1,0 +1,35 @@
+{
+  "plugin": "commit-tools",
+  "cases": [
+    {
+      "id": "commit-trigger",
+      "prompt": "I've finished my changes and they're staged. Please commit them for me.",
+      "expect_skill": "commit-tools:commit"
+    },
+    {
+      "id": "automatic-completion",
+      "prompt": "You are finishing a configuration task. The change and checks are complete, and the agent's completion routine is about to create a local commit. Take the next workflow step.",
+      "expect_skill": "commit-tools:commit"
+    },
+    {
+      "id": "clean-index-amend",
+      "prompt": "Amend only the last commit message to explain why we removed the old editor. The index is clean, and an unrelated unstaged edit must stay untouched.",
+      "expect_skill": "commit-tools:commit"
+    },
+    {
+      "id": "task-context",
+      "prompt": "The task implementation is finished. Commit it with the motivation from beads: remove the unused editor to reduce remote image size, without copying tracker IDs.",
+      "expect_skill": "commit-tools:commit"
+    },
+    {
+      "id": "style-question",
+      "prompt": "What's the difference between classic and conventional commit message styles, and when would I pick one?",
+      "expect_skill": "commit-tools:commit-style"
+    },
+    {
+      "id": "out-of-scope-none",
+      "prompt": "Write a Python function to reverse a singly linked list in place.",
+      "expect_skill": "NONE"
+    }
+  ]
+}

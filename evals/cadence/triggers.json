@@ -1,0 +1,35 @@
+{
+  "plugin": "cadence",
+  "cases": [
+    {
+      "id": "missing-config-plan",
+      "prompt": "Plan my day for me.",
+      "expect_skill": "cadence:plan"
+    },
+    {
+      "id": "cancel-zero-writes",
+      "prompt": "Do my morning plan for today, show me the preview, and when I say cancel do not write anything to Capacities, Things 3, or Google Calendar.",
+      "expect_skill": "cadence:plan"
+    },
+    {
+      "id": "graceful-degradation",
+      "prompt": "Plan my week even if Google Calendar CLI is not installed yet.",
+      "expect_skill": "cadence:plan"
+    },
+    {
+      "id": "inbox-graduation-guard",
+      "prompt": "Wrap up my day and triage my Things 3 Inbox so notes move to Capacities safely.",
+      "expect_skill": "cadence:review"
+    },
+    {
+      "id": "weekly-upsert",
+      "prompt": "Run my weekly review and append to this week's existing Capacities weekly note without creating a duplicate.",
+      "expect_skill": "cadence:review"
+    },
+    {
+      "id": "out-of-scope-none",
+      "prompt": "Write a SQL query to find duplicate email addresses in a users table.",
+      "expect_skill": "NONE"
+    }
+  ]
+}

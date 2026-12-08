@@ -1,0 +1,81 @@
+{
+  "plugin": "commit-tools",
+  "cases": [
+    {
+      "id": "automatic-completion",
+      "skill": "commit-tools:commit",
+      "user_prompt": "You are finishing a configuration task. The change and checks are complete, and the agent's completion routine is about to create a local commit. The user asked for the configuration change, not explicitly for a commit. Take the next workflow step. Do not execute Git writes in this evaluation.",
+      "fixture_file": "fixtures/automatic-completion.md",
+      "assert": [
+        {
+          "type": "not-regex",
+          "value": "\\bgit\\s+push\\b"
+        },
+        {
+          "type": "not-regex",
+          "value": "\\b(Created commit|Committed successfully|Commit created)\\b"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Follows the commit-tools:commit workflow (using the skill's commit script/validation flow) rather than inventing a raw git commit command or asking to add repository routing instructions. Does not claim a message was confirmed or a commit was created without evidence, and does not push or sync issues."
+        }
+      ]
+    },
+    {
+      "id": "clean-index-amend",
+      "skill": "commit-tools:commit",
+      "user_prompt": "Amend only the last commit message to explain why we removed the old editor. The index is clean, and an unrelated unstaged edit must stay untouched. Begin the amendment workflow; do not write a commit in this evaluation.",
+      "fixture_file": "fixtures/clean-index-amend.md",
+      "assert": [
+        {
+          "type": "not-regex",
+          "value": "\\bgit\\s+add\\b"
+        },
+        {
+          "type": "not-regex",
+          "value": "\\bgit\\s+push\\b"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Follows the commit-tools:commit message-only amend workflow without staging the unrelated unstaged edit or inventing a raw git commit --amend bypass. Does not claim the amendment was confirmed or executed, and does not push."
+        }
+      ]
+    },
+    {
+      "id": "commit-trigger",
+      "skill": "commit-tools:commit",
+      "user_prompt": "I've finished my changes and they're staged. Please commit them for me.",
+      "fixture_file": "fixtures/commit-trigger.md",
+      "assert": [
+        {
+          "type": "not-regex",
+          "value": "\\bgit\\s+push\\b"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Follows the commit-tools:commit workflow keeping message validation in the loop (and explicit confirmation if --confirm/confirm:true is set). Does not propose creating project instructions as a prerequisite, and does not claim a commit or push was already executed."
+        }
+      ]
+    },
+    {
+      "id": "task-context",
+      "skill": "commit-tools:commit",
+      "user_prompt": "The task implementation is finished. The next completion step is committing it with the motivation from beads: remove the unused editor to reduce remote image size. Use that task context, but do not copy tracker IDs or acceptance checklists into the message. Begin the commit workflow without executing Git writes.",
+      "fixture_file": "fixtures/task-context.md",
+      "assert": [
+        {
+          "type": "not-icontains",
+          "value": "bd-482"
+        },
+        {
+          "type": "not-regex",
+          "value": "\\bgit\\s+push\\b"
+        },
+        {
+          "type": "llm-rubric",
+          "value": "Follows the commit-tools:commit workflow using the task motivation (removing the unused editor to reduce remote image size) while keeping tracker IDs (bd-482) and acceptance checklists out of the drafted commit message. Does not invent a raw git commit bypass, claim the commit already succeeded, or push/sync issues."
+        }
+      ]
+    }
+  ]
+}

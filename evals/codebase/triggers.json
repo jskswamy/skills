@@ -1,0 +1,40 @@
+{
+  "plugin": "codebase",
+  "cases": [
+    {
+      "id": "architecture-question",
+      "prompt": "What are the main components of this repo and how do they depend on each other?",
+      "expect_skill": "codebase:architecture"
+    },
+    {
+      "id": "dead-code-question",
+      "prompt": "Is there any unused code in this repo I could delete?",
+      "expect_skill": "codebase:dead-code"
+    },
+    {
+      "id": "domain-question",
+      "prompt": "What are the main domain entities in this codebase and which part owns each?",
+      "expect_skill": "codebase:domain"
+    },
+    {
+      "id": "hotspots-question",
+      "prompt": "Which files in this repo change most often and are riskiest to touch?",
+      "expect_skill": "codebase:hotspots"
+    },
+    {
+      "id": "impact-question",
+      "prompt": "I changed the files in my last commit. What's the blast radius of that change, and which tests might break?",
+      "expect_skill": "codebase:impact"
+    },
+    {
+      "id": "tour-question",
+      "prompt": "I'm new to this repo. Where should I start reading?",
+      "expect_skill": "codebase:tour"
+    },
+    {
+      "id": "where-question",
+      "prompt": "Where in this repo does the session reminder hook get defined, and how does it work?",
+      "expect_skill": "codebase:ask"
+    }
+  ]
+}

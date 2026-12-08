@@ -1,0 +1,15 @@
+{
+  "plugin": "craft",
+  "cases": [
+    {
+      "id": "backlog-view",
+      "prompt": "Show me the whole backlog: what's ready, what's blocked, and the stats by priority.",
+      "expect_skill": "craft:build"
+    },
+    {
+      "id": "park-for-later",
+      "prompt": "Park this idea for later: add a dark mode toggle to the settings page. I don't want to work on it now.",
+      "expect_skill": "craft:park"
+    }
+  ]
+}
