@@ -17,7 +17,9 @@
 - Check existing `[cadence]` events before proposing time blocks so re-runs update/skip instead of double-booking.
 
 ### Provider Contracts (`calendar.provider`)
-- **`gwscli` (default):** Check `command -v gwscli`. Read events with `gwscli calendar events list` (JSON, explicit RFC3339 `timeMin`/`timeMax` with offset, per `calendar.accounts[].id`). Write approved time blocks with `gwscli calendar events create` (`[cadence]` title prefix, RFC3339 start/end with offset, targeting the `default_timeblock: true` account), passing untrusted titles via JSON stdin/file if supported or strictly single-quote escaped with control characters/newlines stripped. If subcommand flags differ across versions, inspect `gwscli calendar --help` first rather than guessing.
+- **`gwscli` (default):** Check `command -v gwscli`.
+  - **Read events:** `gwscli calendar list_events --calendarId <id> --startTime YYYY-MM-DDTHH:MM:SS --endTime YYYY-MM-DDTHH:MM:SS --orderBy startTime` (local ISO 8601 without UTC offset; pass `--timeZone <IANA>` when `calendar.timezone` is set). Target configured `calendar.accounts[].id` directly (avoid `list_calendars` if any subscribed org calendar triggers a DLP/grounding policy error).
+  - **Write approved time block:** `gwscli calendar create_event --calendarId <id> --summary '[cadence] ...' --startTime YYYY-MM-DDTHH:MM:SS --endTime YYYY-MM-DDTHH:MM:SS` (optional `--timeZone <IANA>`), targeting the `default_timeblock: true` account, with untrusted titles strictly single-quote escaped (`'` → `'\''`) and control characters/newlines stripped.
 - **`mcp`:** Requires a non-empty `calendar.mcp_tool_prefix` (if empty, skip as `not configured`). Invoke only read/list and confirmed event-create tools under that prefix — explicitly forbid destructive delete/update calendar tools.
 - **`none`:** Skip calendar reads and time-blocking (`calendar: skipped (provider: none)`).
 

@@ -1,5 +1,5 @@
 {
-  ".claude-plugin/marketplace.json": "64ef9ac088348f9d4820cd87aa2456a9b6fbb6976b6427a53b0a79490306b8ed",
+  ".claude-plugin/marketplace.json": "bcc412225c72211b7d68cb18b822482add4611d7205bd50051ea4b898e7257ec",
   "dist/claude-code/plugins/bivouac/.claude-plugin/plugin.json": "f5ffa36acfa129f14b612b0e3c0b25bc0275ad09529ff358d260042655a5e6b8",
   "dist/claude-code/plugins/bivouac/README.md": "c8a378511baaf9eb190f4e7b6e4a1f13befe31edfc1c257865125a98750143f0",
   "dist/claude-code/plugins/bivouac/skills/session/SKILL.md": "74483d0627fc9f7abc11e6d91ef2520965e9a6dfa3cd2ab657e907c9beacd142",
@@ -17,7 +17,7 @@
   "dist/claude-code/plugins/bivouac/skills/session/references/pull.md": "d015c8355ba7795e5c8785ee14e65f7b242b9d048a122decf1fce12b494bb3e3",
   "dist/claude-code/plugins/bivouac/skills/session/references/retirement.md": "edad2d1ffe260950f6375721a1af9f4166381236002913396f87f6c69c7689d6",
   "dist/claude-code/plugins/bivouac/skills/session/references/start.md": "41a52d22c9b50e5cf66355b1067015f668e22e2c655377f18b6061445f6b2d03",
-  "dist/claude-code/plugins/cadence/.claude-plugin/plugin.json": "ae1d501c6e6a95f27db59b222e900950c2f8500558657d1bfb9b4d62f0ce9eb7",
+  "dist/claude-code/plugins/cadence/.claude-plugin/plugin.json": "8025b12fea9410968cdad507678f7472ba2419116bac3d631a068061c7b2ed42",
   "dist/claude-code/plugins/cadence/README.md": "fb756deaaac656c7fb60f693c87b8f2fd901ae635cb6be6d4adfb7d5da649be5",
   "dist/claude-code/plugins/cadence/skills/plan/SKILL.md": "fb056c3d7fc538c8c2d9edcbcb36d508fa959fda90c7c32d1c0873da1f630315",
   "dist/claude-code/plugins/cadence/skills/review/SKILL.md": "e1e3903d8678c3e513276bfb4236c8e5341ba0ae9030cc8cec7568627e038f85",
