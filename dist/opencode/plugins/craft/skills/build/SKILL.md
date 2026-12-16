@@ -8,7 +8,7 @@ metadata:
 
 # Build Workshop Skill
 
-Pick, plan just-in-time, execute, refactor-scan, and commit stories across `status:in-progress`, `status:ready`, and `status:backlog`.
+Pick, plan just-in-time, execute, refactor-scan, gate-check, and commit stories across `status:in-progress`, `status:ready`, and `status:backlog`.
 
 ## Workflow
 
@@ -26,9 +26,8 @@ Pick, plan just-in-time, execute, refactor-scan, and commit stories across `stat
    - Material changes require affected selected-mode re-review, finding disposition and approval. Expanded Lightweight scope requires EGM or narrowing to reviewed scope; reference refresh/internal plan repairs within approved boundaries need no automatic spec review. Reflect accepted findings in target files, integration points and tests. Critique the approach via `ponytail:ponytail` (fallback: reuse helpers, inspect callers, cut single-caller abstractions) and get approach approval unless `--auto`; this never substitutes for the spec gate.
 6. **Story TDD Plan**: After Step 5 passes, run `superpowers:writing-plans` with `ponytail:ponytail` active (fallback: write `docs/superpowers/plans/YYYY-MM-DD-<id>-<slug>.md` with Red-Green-Refactor tasks tagged `### Task N [bd-xxx]`). For a new plan only, set `STORY_BASE_SHA=$(git rev-parse HEAD)`. On resume, reuse or repair the plan without resetting `STORY_BASE_SHA`. Record the complete bundle and refreshed implementation evidence in the plan, distinct from the story review base; update spec evidence if its assumptions changed. Run `bd note <id> "Plan: <path> | Base: $STORY_BASE_SHA"` on primary and bundled stories.
 7. **Execute**: After Steps 4–6, run `superpowers:subagent-driven-development` (fallback: `superpowers:executing-plans` or sequential task execution running `Verify:` tests). **Caller Overrides**: Commit completed tasks via `/commit-tools-commit` (fallback: `git commit` with story `why` context, zero `bd-xxx` IDs); suppress `superpowers:finishing-a-development-branch`.
-8. **Post-Story Refactor Scan (`+ Ponytail`), Commit Polish & Close**: Unless `--no-commit`:
-   - **Scan + Ponytail**: Run `/refactor-scan --scope diff --base "$STORY_BASE_SHA"` stopping after candidate check (suppress `refactor-validator` `bd create`; fallback: inspect `git diff "$STORY_BASE_SHA"..HEAD`). Filter candidates with `ponytail:ponytail` (drop YAGNI abstractions; keep real deduplication/simplifications).
-   - **Fix or Park**: Ask user to **Fix now** (apply with `ponytail:ponytail`, test, and commit via `/commit-tools-commit`) or **Park** (`/craft-park` as wisps with `discovered-from:<id>`).
-   - **Polish Commits**: Run `/commit-tools-review-commits --base "$STORY_BASE_SHA"` in-branch Steps 1–7 only (suppress Merge to Main, Tag, and branch/worktree deletion; fallback: `git rebase -i "$STORY_BASE_SHA"`).
-   - **Pre-Push Gate (optional)**: Before pushing or opening a PR, if `gate` is installed, run `/gate-check` to catch security, caller-impact, hygiene, and doc-sync issues locally in one pass.
-   - Run `bd close <id> --reason "Completed"`, update newly unblocked `bd ready` stories to `status=ready`, and loop to Step 2 if building an Epic.
+8. **Post-Story Refactor Scan (`+ Ponytail`), Gate Check, Commit Polish & Close**:
+   - **Scan + Ponytail** (skip if `--no-commit`): Run `/refactor-scan --scope diff --base "$STORY_BASE_SHA"` stopping after candidate check (suppress `refactor-validator` `bd create`; fallback: inspect `git diff "$STORY_BASE_SHA"..HEAD`). Filter candidates with `ponytail:ponytail` (drop YAGNI abstractions; keep real deduplication/simplifications). Ask user to **Fix now** (apply with `ponytail:ponytail`, test, and commit via `/commit-tools-commit`) or **Park** (`/craft-park` as wisps with `discovered-from:<id>`).
+   - **Gate Check**: If `gate` is installed, run `/gate-check --base "$STORY_BASE_SHA"` (or `/gate-check --working` when `--no-commit`); if `gate` is not installed, note it was skipped and continue. `NEEDS FIXES` or `INCOMPLETE COVERAGE` blocks `bd close` (never bypassed by `--auto`): fix and re-run `/gate-check` (committing fixes via `/commit-tools-commit` unless `--no-commit`) until `READY` or `READY WITH NOTES`. On `READY WITH NOTES`, allow closing and offer to fix now or `/craft-park` non-blocking notes (`discovered-from:<id>`).
+   - **Polish Commits** (skip if `--no-commit`): Run `/commit-tools-review-commits --base "$STORY_BASE_SHA"` in-branch Steps 1–7 only (suppress Merge to Main, Tag, and branch/worktree deletion; fallback: `git rebase -i "$STORY_BASE_SHA"`).
+   - **Close**: Run `bd close <id> --reason "Completed"`, update newly unblocked `bd ready` stories to `status=ready`, and loop to Step 2 if building an Epic.

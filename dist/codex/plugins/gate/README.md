@@ -55,4 +55,4 @@ See `docs/command-skill-map.md` for full invocation forms across harnesses.
 
 - **`commit-tools:validate-commits`**: Validates commit message style, AI-attribution leaks, and commit history hygiene.
 - **`refactor:scan`**: Scans diffs or packages for Fowler refactoring patterns and files Beads issues.
-- **`gate:check`**: Vets code security, caller impact, operational hygiene, and doc synchronization before push or merge.
+- **`gate:check`**: Vets code security, caller impact, operational hygiene, and doc synchronization before push or merge. When `gate` is installed, `$craft:build` automatically runs `$gate:check --base "$STORY_BASE_SHA"` (or `--working` under `--no-commit`) before commit polish and closing a story.

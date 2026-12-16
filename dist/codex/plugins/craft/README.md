@@ -9,7 +9,7 @@ Spec-driven development workshop backed by `beads` (`bd`) wisps and thin vertica
 | `$craft:park` | Park a quick thought as an ephemeral wisp (`-l parked-idea`), or `list`, `promote [--shape]`, `drop`, and `review` parked wisps |
 | `$craft:debug` | Diagnose a bug symptom or issue in a diagnostic wisp (`-l debug-wisp`) with root-cause and caller tracing |
 | `$craft:shape` | Shape an idea, promoted wisp, or design doc into a spec, epic, and thin vertical-slice stories in `.beads/` |
-| `$craft:build` | Pick, plan just-in-time, execute, refactor-scan, and polish commits for a story or epic |
+| `$craft:build` | Pick, plan just-in-time, execute, refactor-scan, gate-check, and polish commits for a story or epic |
 
 ## Swimlanes
 
@@ -18,14 +18,14 @@ Stories move across four hyphenated swimlanes (`bd set-state <id> status=<lane>`
 - `status:backlog` — Parked wisps in `.beads-wisp/`, promoted unshaped ideas, or stories blocked by upstream dependencies
 - `status:ready` — Shaped stories (`--spec-id` attached) with zero open blockers (`bd ready`)
 - `status:in-progress` — Claimed by `$craft:build` (`Plan: <path> | Base: <sha>`)
-- `closed` — Implemented, verified, refactor-scanned, and committed (`bd close`)
+- `closed` — Implemented, verified, refactor-scanned, gate-checked (when `gate` is installed), and committed (`bd close`)
 
 ## Skills & Agents
 
 - `craft:park` — Ephemeral wisp capture and triage (`list`, `promote`, `drop`, `review`)
 - `craft:debug` — Diagnostic wisp investigation, caller blast-radius trace, and resolution routing
 - `craft:shape` — Architecture-grounded spec acquisition (`egm`, `superpowers`, `grill-me`, or Socratic fallback), selected-depth review and approval, then thin story slicing
-- `craft:build` — Swimlane picker, complete-scope evidence/approval check (including resumes), JIT TDD planning, subagent execution, post-story `refactor:scan` + Ponytail filter, and `commit-tools:review-commits` polish
+- `craft:build` — Swimlane picker, complete-scope evidence/approval check (including resumes), JIT TDD planning, subagent execution, post-story `refactor:scan` + Ponytail filter, `gate:check` (when installed), and `commit-tools:review-commits` polish
 - `craft:issue-writer` — Batched `bd` graph creation agent (`--dolt-auto-commit=batch` + `bd swarm validate`)
 
 ## Grounding and review checkpoints
