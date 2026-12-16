@@ -118,7 +118,15 @@ test("gate:setup enforces hidden frontmatter, 4-question interview, custom revie
 
 test("gate builds cleanly across all ADAPTERS: agent rewrites, hidden setup, Codex README, and craft:build integration", async () => {
   const craftSource = await readFile("skills/craft/build/SKILL.md", "utf8");
-  assert.match(craftSource, /if `gate` is installed.*\/gate:check/i);
+  assert.match(craftSource, /if `gate` is installed.*\/gate:check --base "\$STORY_BASE_SHA"/i);
+  assert.match(craftSource, /\/gate:check --working.*--no-commit/i);
+  assert.match(craftSource, /if `gate` is not installed.*skip/i);
+  assert.match(craftSource, /NEEDS FIXES.*INCOMPLETE COVERAGE.*blocks `bd close`/i);
+  assert.match(craftSource, /never bypassed by `--auto`/i);
+  assert.ok(
+    craftSource.indexOf("**Gate Check**") < craftSource.indexOf("**Polish Commits**"),
+    "Gate Check must run before Commit Polish",
+  );
 
   const registry = await loadRegistry("registry.json");
   await withTempBuild({ repoRoot: ".", registry }, async ({ outRoot, report }) => {
