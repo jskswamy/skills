@@ -2,6 +2,65 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.9.2] - 2026-12-16
+
+### Added
+
+- Add Promptfoo cross-harness evals framework
+
+Extract per-harness skill listing logic into scripts/lib/listings.mjs
+and reuse it from scripts/listing-size.mjs so listing checks and evals
+share one source of truth.
+
+Replace scripts/eval.mjs with a zero-dependency Promptfoo and
+OpenRouter runner using evals/models.json, migrate all legacy eval
+cases across five plugins to Promptfoo JSON with synthetic markdown
+fixtures, add five cadence behavioral invariant evals, and add offline
+contract and privacy tests in tests/build/evals.test.mjs. by @jskswamy
+
+### Changed
+
+- Migrate dev shell from flake.nix to devenv
+
+Replace flake.nix and flake.lock with devenv.nix, devenv.yaml, and
+devenv.lock (with git-hooks.nix following nixpkgs), carrying over all
+existing packages and pre-commit/pre-push hooks while adding nodejs
+and a pinned promptfoo 0.127.0 wrapper with telemetry disabled. by @jskswamy
+
+### Fixed
+
+- Fix behavioral assertions and reasoning budget
+
+Raise OpenRouter max_tokens to 8192 with reasoning.effort=low in
+eval-builder.mjs so reasoning models do not exhaust the output budget
+before emitting a response.
+
+Scope strict-space-isolation checks to work vs personal markdown
+sections, scope commit-tools negative checks to fenced code blocks
+rather than explanatory prose, align the entity-linking rubric with
+Layer 1 preview mode, and match PR URLs flexibly in PKM link checks. by @jskswamy
+
+### Other
+
+- Use claude-code and antigravity as eval defaults
+
+Switch DEFAULT_HARNESSES from claude-code,codex to
+claude-code,antigravity and update the offline --dry-run smoke test. by @jskswamy
+- Run gate check at the end of craft build
+
+Make the gate check an active post-story step in the craft build skill
+rather than an optional pre-push reminder. When the gate plugin is
+installed, the build workflow runs it against the story commit range
+(or working tree under --no-commit) before commit polish so any fixes
+are committed and polished cleanly.
+
+Blocking verdicts (NEEDS FIXES and INCOMPLETE COVERAGE) prevent closing
+the story even under --auto, while READY WITH NOTES allows closing and
+offers to fix or park non-blocking notes. If the gate plugin is not
+installed, the check is skipped with a brief note.
+
+Update plugin READMEs, contract tests, and the build output snapshot
+to reflect the new workflow.
 ## [3.9.1] - 2026-12-08
 
 ### Added
@@ -12,16 +71,66 @@ Require cadence:plan and cadence:review to inspect writable entity and
 scalar fields, search the target Capacities space for existing People,
 Projects, and Tags, surface proposed links and properties in the
 Confirmation Preview, and execute cap link and update after object
-creation instead of writing unlinked text.
+creation instead of writing unlinked text. by @jskswamy
+
+### Changed
+
+- Upgrade cadence notes with PKM and GTD templates
+
+Incorporate recommendations from Object-Based PKM, GTD/Time-Blocking,
+and Knowledge Synthesis reviews into cadence templates and skills:
+
+- Define a 3-Tool Ownership and Chat vs. PKM boundary (Things 3 for
+  actions, Calendar for 1-2 coarse theme focus blocks, Capacities for
+  context, decisions, and memory with quiet-space skipping).
+- Replace robotic timestamped headings with calm micro-templates
+  (Focus, Midday shift, Wrap-up) and a 5-horizon abstraction ladder
+  from day through year with hard line ceilings and editorial rules.
+- Require entity/tag resolution before drafting any note, search-
+  before-create for evergreen Page graduation, topic-first titles
+  without duplicate prose metadata, fast Inbox scan in plan, and
+  3-way GTD rollover plus stalled-project checks in review. by @jskswamy
+- Update CHANGELOG for v3.9.1
+
+Document all changes included in the v3.9.1 release. by @jskswamy
+
+### Documentation
+
+- Document gwscli OAuth setup in cadence README
+
+Add step-by-step instructions for first-time gwscli OAuth client setup,
+reusing or regenerating client_secret.json on another machine, safe
+cleanup after import, and sharing work and personal calendars under one
+gwscli login. by @jskswamy
 
 ### Other
 
-- Document gwscli OAuth setup in cadence README
 - Use verified gwscli calendar flags in cadence
+
+Update templates/cadence/connectors.md with the exact live gwscli
+calendar subcommands and flags (list_events with --calendarId,
+--startTime, --endTime, --orderBy, --timeZone; create_event with
+--summary) and note targeting configured calendar IDs directly to
+avoid DLP errors from list_calendars. by @jskswamy
 - Make cadence daily notes graph-linked
-- Upgrade cadence notes with PKM and GTD templates
+
+Update cadence horizons, plan, and review instructions so Daily Notes
+stay short, narrative, and graph-connected using [[Object Title]]
+references, existing #Tag labels, and clickable Markdown URLs instead
+of duplicating Things 3 checklists or flat object titles.
+
+Also record clickable capacities://<spaceId>/<objectId> deep links in
+Things 3 notes when graduating items to Capacities. by @jskswamy
 - Enforce strict space isolation in cadence notes
 
+Add an explicit Strict Space Isolation invariant to horizons.md,
+confirmation-gate.md, and cadence-privacy.test.mjs so multi-space
+runs never mention, link, or mix items, people, projects, or tags
+across different Capacities spaces. by @jskswamy
+- Release v3.9.1
+
+Bump plugin versions: cadence 1.0.0 -> 1.0.1.
+Write every harness's output via npm run build:release. by @jskswamy
 ## [3.9.0] - 2026-12-07
 
 ### Added
@@ -35,7 +144,7 @@ storing any user-specific configuration in this public repository.
 Register cadence in registry.json, add shared progressive-disclosure
 templates under templates/cadence/ (config schema, horizon profiles,
 read-only connectors, confirmation gate, and README), and implement
-cadence:setup to create or update XDG config interactively.
+cadence:setup to create or update XDG config interactively. by @jskswamy
 - Add cadence:plan skill for horizon planning
 
 Implement the cadence:plan skill supporting day, week, month, quarter,
@@ -44,7 +153,7 @@ and year horizons with optional context scoping across all harnesses.
 Check Google Calendar free focus blocks first in the active timezone,
 gather bounded read-only signals per context, auto-route shared items
 safely with an explicit Unrouted bucket, upsert per-space Capacities
-periodic notes, and gate all writes behind one confirmation preview.
+periodic notes, and gate all writes behind one confirmation preview. by @jskswamy
 - Add cadence:review skill for reflection and triage
 
 Implement the cadence:review skill across day, week, month, quarter,
@@ -54,7 +163,7 @@ graduation, unfinished task rollover, and per-space reflections.
 Persist Capacities writes first via cap -s <space> and verify exit
 status before marking graduated Things 3 Inbox items complete, keeping
 all writes behind the single grouped confirmation preview. Update the
-plugin README and connector docs with the full three-skill surface.
+plugin README and connector docs with the full three-skill surface. by @jskswamy
 - Add cadence privacy guard test and safety evals
 
 Add automated tests under tests/build/cadence-privacy.test.mjs to
@@ -64,7 +173,13 @@ upsert, and size-limit invariants.
 
 Add evals/cadence/ behavioral scenarios covering missing config,
 cancellation with zero writes, safe Inbox graduation, graceful CLI
-degradation, and weekly periodic-note upsert.
+degradation, and weekly periodic-note upsert. by @jskswamy
+
+### Changed
+
+- Update CHANGELOG for v3.9.0
+
+Document all changes included in the v3.9.0 release. by @jskswamy
 
 ### Other
 
@@ -80,8 +195,11 @@ delimiters, add gwscli title escaping, guard markdown-dir against
 symlinks via realpath, restrict MCP read_tools to exact names, require
 exact title matching on periodic-note upsert, and write config.yaml
 atomically with 700/600 permissions. Sync README.md, command-skill-map,
-and schema docs.
+and schema docs. by @jskswamy
+- Release v3.9.0
 
+Introduce the cadence plugin at 1.0.0 across all seven harnesses.
+Write every harness's output via npm run build:release. by @jskswamy
 ## [3.8.0] - 2026-12-02
 
 ### Added
@@ -90,27 +208,33 @@ and schema docs.
 
 Document the architecture, security invariants, optional rule overlay
 contract, and cross-harness dispatch design for the local pre-push
-quality and security gate plugin.
+quality and security gate plugin. by @jskswamy
 - Add four read-only gate reviewer agents
 
 Author the language-agnostic threat-modeler, logic-reviewer,
 hygiene-reviewer, and doc-auditor agents with strict read-only tool
 limits, canonical output schemas, and MCP-first codebase transport
-verified by the build transport test suite.
+verified by the build transport test suite. by @jskswamy
 - Add gate check skill and register plugin
 
 Implement the zero-config pre-push quality and security gate skill with
 Phase 0 guards, optional Greptile and .gate.md overlays, custom reviewer
 containment, Tier 1/2/3 dispatch with dynamic model escalation, and
 coupled confidence scoring. Register the gate plugin across all seven
-harnesses with README, contract tests, and updated Claude snapshots.
+harnesses with README, contract tests, and updated Claude snapshots. by @jskswamy
 - Add hidden gate setup scaffolder skill
 
 Implement the disable-model-invocation setup skill and canonical
 templates for optional .gate.md (built-in reviewer overrides and custom
 additional reviewers) and .greptile/ scaffolding. Register gate/setup
 in registry.json, update plugin documentation, and verify hidden-skill
-harness behavior across all seven adapters.
+harness behavior across all seven adapters. by @jskswamy
+
+### Changed
+
+- Update CHANGELOG for v3.8.0
+
+Document all changes included in the v3.8.0 release. by @jskswamy
 
 ### Other
 
@@ -119,7 +243,7 @@ harness behavior across all seven adapters.
 Add an optional pre-push gate check recommendation to craft:build Step
 8, regenerate the README capability reference, document gate invocation
 forms in docs/command-skill-map.md, add cross-harness reference rewrite
-coverage, and refresh the Claude snapshot.
+coverage, and refresh the Claude snapshot. by @jskswamy
 - Harden gate security guards and docs
 
 Address pre-push review findings: scope secret content exclusions to
@@ -127,18 +251,18 @@ untracked data files while blocking committed secrets, canonicalize
 --config and load rule configs before Phase 0, check dirty_files and
 rule deletions across all scopes, enforce realpath containment on all
 repo rule files, use per-run nonce prompt fences, tighten Tier 2
-fallback and test coverage, and fix Codex README table rewriting.
+fallback and test coverage, and fix Codex README table rewriting. by @jskswamy
 - Block escaping config symlinks and sync spec
 
 Inspect lexical --config paths against the repo root before realpath
 so in-repo escaping symlinks cannot be misclassified as trusted
 external configs, skip working-mode pre-commit when deletion-only diffs
-yield no files, anchor gate test regexes, and sync the design spec.
+yield no files, anchor gate test regexes, and sync the design spec. by @jskswamy
 - Release v3.8.0
 
 Add new gate plugin at 1.0.0 and bump craft 3.2.1 -> 3.2.2.
 Write every harness's output via npm run build:release and update
-the Claude snapshot fixture.
+the Claude snapshot fixture. by @jskswamy
 ## [3.7.0] - 2026-11-25
 
 ### Added
@@ -4833,6 +4957,9 @@ as a dependency.
 ### Removed
 
 - Remove welcome message from shell hook by @jskswamy
+[3.9.2]: https://github.com/jskswamy/skills/compare/v3.9.1..v3.9.2
+[3.9.1]: https://github.com/jskswamy/skills/compare/v3.9.0..v3.9.1
+[3.9.0]: https://github.com/jskswamy/skills/compare/v3.8.0..v3.9.0
 [3.8.0]: https://github.com/jskswamy/skills/compare/v3.7.0..v3.8.0
 [3.7.0]: https://github.com/jskswamy/skills/compare/v3.6.1..v3.7.0
 [3.6.1]: https://github.com/jskswamy/skills/compare/v3.6.0..v3.6.1
