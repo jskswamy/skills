@@ -11,6 +11,7 @@ const shapeDir = "skills/craft/shape";
 const shapeRefs = (await readdir(`${shapeDir}/references`)).filter((f) => f.endsWith(".md")).sort();
 const shape = (await Promise.all([`${shapeDir}/SKILL.md`, ...shapeRefs.map((f) => `${shapeDir}/references/${f}`)].map((p) => readFile(p, "utf8")))).join("\n");
 const build = await readFile("skills/craft/build/SKILL.md", "utf8");
+const debug = await readFile("skills/craft/debug/SKILL.md", "utf8");
 
 // Instruction contracts catch omitted gates; scenario reviews test their interpretation.
 test("Shape checks reusable evidence before analysis and ideation, including existing specs", () => {
@@ -24,8 +25,19 @@ test("Shape checks reusable evidence before analysis and ideation, including exi
 
 test("Shape stops every ideation path before detailed implementation planning", () => {
   assert.match(shape, /EGM.*Step 5.*defer.*craft:build/i);
+  assert.match(shape, /superpowers:brainstorming.*do not invoke `superpowers:writing-plans`/i);
   assert.match(shape, /All ideation paths.*return.*Step 3/i);
   assert.doesNotMatch(shape, /and optional `\/egm-review`/);
+});
+
+test("Shape handles user-only EGM and grill-me skills without inlining or bare names", () => {
+  assert.match(shape, /Always offer `egm`.*disable-model-invocation/i);
+  assert.match(shape, /Do not run or inline EGM.*\/egm:egm-brainstorm.*\/egm:egm-draft/i);
+  assert.match(shape, /`grill-me`:.*`mattpocock-skills:grilling`/);
+  assert.doesNotMatch(shape, /Run `\/grill-me`/);
+  assert.match(shape, /\/egm:egm-review <spec-path>.*user-only; do not inline/i);
+  assert.match(shape, /ponytail:ponytail-review/);
+  assert.doesNotMatch(shape, /`\/egm-review`|`\/ponytail-review`/);
 });
 
 test("Shape requires explicit Lightweight choice and retains Ponytail in both modes", () => {
@@ -98,6 +110,11 @@ test("Build preserves the saved base SHA and bundle when repairing a resumed pla
   assert.match(build, /Preserve.*saved bundle.*stored.*base SHA/i);
   assert.match(build, /new plan only.*STORY_BASE_SHA=\$\(git rev-parse HEAD\)/i);
   assert.match(build, /resume.*repair.*without resetting.*STORY_BASE_SHA/i);
+});
+
+test("Debug routes deferred bugs to backlog for shaping rather than unshaped ready", () => {
+  assert.match(debug, /Promote to backlog.*status=backlog.*\/craft:shape/i);
+  assert.doesNotMatch(debug, /status=ready/);
 });
 
 test("Pi builds rewrite Craft architecture delegation to installed skill names", async () => {
