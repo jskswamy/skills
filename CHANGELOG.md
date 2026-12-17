@@ -2,7 +2,52 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.10.0] - 2026-12-17
+
+### Added
+
+- Add gate closure, hardening, synthesis, and learn
+
+Upgrade the gate plugin with seven foundational checks while staying
+zero-config, read-only, and under the 8 KB SKILL.md cap across all
+seven harnesses:
+
+- Impact closure and sharding (references/impact-closure.md): worktree
+  git-common-dir index fallback, pre-fan-out caller and sibling parity
+  manifests, and sharding above 1,500 non-test diff lines.
+- Phase 0 hardening and budgets (references/phase0-hardening.md):
+  touched-package race/shuffle amplification, fuzz seed smoke checks,
+  cross-OS compile parity, dependency deltas, and ## Budgets.
+- Intent and invariants: --spec <path> flag plus .gate.md ## Invariants
+  audited by logic-reviewer.
+- Transition safety and parser parity: N-1 to N migration, rollback,
+  and wire compatibility, YAML merge-key/alias parity on custom
+  unmarshalers, and Reversibility in the report.
+- Cross-lens synthesis and adversarial challenge before READY.
+- Git-native learned memory via hidden /gate:learn promoting escaped
+  defects to regression tests first or bounded .gate.md
+  ## Learned Invariants (<= 25 entries).
+
+### Other
+
+- Harden gate learn inputs and align v2 contracts
+
+Validate --pr numbers strictly as positive integers with read-only
+GET requests and fence PR comments as untrusted data in gate:learn,
+while enforcing post-edit 16 KB size limits and parent-directory
+containment for new --file targets.
+
+Align zero-config spec/ADR auto-attach, Phase 0 soft budget finding
+handling, sharded threat-model merge and adversarial sweep updates,
+Spec & Invariant Check validation, setup interview prompts, and
+cross-harness documentation for gate:learn.
 ## [3.9.3] - 2026-12-17
+
+### Changed
+
+- Update CHANGELOG for v3.9.3
+
+Document all changes included in the v3.9.3 release. by @jskswamy
 
 ### Fixed
 
@@ -22,7 +67,15 @@ handed off to writing-plans instead of returning a spec for review.
   craft build.
 - Route deferred bugs from craft debug to backlog for shaping instead
   of marking unshaped bugs ready, matching the craft build spec gate.
-- Add grounding regression tests and update the Claude build snapshot.
+- Add grounding regression tests and update the Claude build snapshot. by @jskswamy
+
+### Other
+
+- Release v3.9.3
+
+Bump plugin versions: craft 3.2.3 -> 3.2.4.
+Write every harness's output via npm run build:release and refresh
+the build output snapshot. by @jskswamy
 ## [3.9.2] - 2026-12-16
 
 ### Added
@@ -4986,6 +5039,7 @@ as a dependency.
 ### Removed
 
 - Remove welcome message from shell hook by @jskswamy
+[3.10.0]: https://github.com/jskswamy/skills/compare/v3.9.3..v3.10.0
 [3.9.3]: https://github.com/jskswamy/skills/compare/v3.9.2..v3.9.3
 [3.9.2]: https://github.com/jskswamy/skills/compare/v3.9.1..v3.9.2
 [3.9.1]: https://github.com/jskswamy/skills/compare/v3.9.0..v3.9.1

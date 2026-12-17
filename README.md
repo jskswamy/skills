@@ -375,6 +375,7 @@ Trunk-based local pre-push quality and security gate: deterministic checks plus 
 ```text
 gate:check
 gate:setup
+gate:learn
 ```
 [View documentation](./templates/gate/README.md)
 
