@@ -43,4 +43,4 @@ Pre-populate every question with detected repo defaults and let the user skip an
 
 1. Read `references/templates.md` and render only the sections the user selected.
 2. If any target file already exists, **never overwrite existing custom rules silently**: show a concise diff of the proposed additions/changes and ask for confirmation before writing.
-3. Print a concise summary of created/updated files and remind the user to run `/gate:check` to test the configuration.
+3. Print a concise summary of created/updated files and remind the user to run `/gate:check` to test the configuration (and `/gate:learn` later to promote escaped defects into tests or `## Learned Invariants`).

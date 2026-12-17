@@ -749,7 +749,8 @@
       "resources": {
         "skills": [
           "gate/check",
-          "gate/setup"
+          "gate/setup",
+          "gate/learn"
         ],
         "agents": [
           "gate/threat-modeler.md",
