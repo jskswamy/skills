@@ -15,7 +15,7 @@ Spec-driven development workshop backed by `beads` (`bd`) wisps and thin vertica
 
 Stories move across four hyphenated swimlanes (`bd set-state <id> status=<lane>`):
 
-- `status:backlog` — Parked wisps in `.beads-wisp/`, promoted unshaped ideas, or stories blocked by upstream dependencies
+- `status:backlog` — Parked wisps in `.beads-wisp/`, promoted unshaped ideas or bugs, or stories blocked by upstream dependencies
 - `status:ready` — Shaped stories (`--spec-id` attached) with zero open blockers (`bd ready`)
 - `status:in-progress` — Claimed by `/craft-build` (`Plan: <path> | Base: <sha>`)
 - `closed` — Implemented, verified, refactor-scanned, gate-checked (when `gate` is installed), and committed (`bd close`)

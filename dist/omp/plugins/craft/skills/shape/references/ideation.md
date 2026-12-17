@@ -1,8 +1,8 @@
 # Step 2: Acquire Specification
 
    - **Fast-Path**: Read an existing file or already-approved spec; it still passes grounding and the review gate before slicing. Propose material changes for approval rather than silently changing an approved design.
-   - **Ideation Selector**: Otherwise (unless `--with` is set), ask the user to pick from available ideation skills:
-     - `egm`: Run `/egm-brainstorm` → `/egm-draft` → `docs/designs/<slug>.md`. **Caller Override**: EGM draft Step 5 detailed task/TDD planning is deferred to `craft-build`; retain high-level architecture, contracts, risks and testing strategy.
-     - `superpowers`: Run `superpowers:brainstorming` → `docs/superpowers/specs/YYYY-MM-DD-<slug>-design.md`.
-     - `grill-me`: Run `/grill-me` → `docs/specs/YYYY-MM-DD-<slug>-design.md`.
-     - **Fallback** (if none installed): Ask 3 Socratic questions (goal, scope, edge cases) one at a time and write `docs/specs/YYYY-MM-DD-<slug>-design.md`.
+   - **Ideation Selector**: Otherwise (unless `--with` is set), ask the user to pick an ideation workflow. Always offer `egm`: its skills are user-only (`disable-model-invocation: true`), so they never appear in the model's skill listing.
+     - `egm`: Do not run or inline EGM yourself. Ask the user to run `/egm:egm-brainstorm`, then `/egm:egm-draft` (or their harness's `egm-brainstorm` / `egm-draft` commands), saving the spec to `docs/designs/<slug>.md`. **Caller Override**: EGM draft Step 5 detailed task/TDD planning is deferred to `craft-build`; ask the user to skip Step 5 and retain high-level architecture, contracts, risks and testing strategy. Wait for confirmation, then read the spec and continue at Step 3.
+     - `superpowers`: Invoke `superpowers:brainstorming` → `docs/superpowers/specs/YYYY-MM-DD-<slug>-design.md`. **Caller Override**: stop once the spec is written and approved; do not invoke `superpowers:writing-plans` (detailed task/TDD planning is deferred to `craft-build`). Return to Step 3.
+     - `grill-me`: Invoke `mattpocock-skills:grilling` directly (`/grill-me` is a user-only wrapper around it) → `docs/specs/YYYY-MM-DD-<slug>-design.md`. Stop once the spec is written and return to Step 3.
+     - **Fallback** (no `superpowers` or `grilling` installed, and the user declines `egm`): Ask 3 Socratic questions (goal, scope, edge cases) one at a time and write `docs/specs/YYYY-MM-DD-<slug>-design.md`.

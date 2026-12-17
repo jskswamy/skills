@@ -8,7 +8,7 @@ metadata:
 
 # Debug Workshop Skill
 
-Isolate bug root causes in an ephemeral diagnostic wisp before deciding whether to fix inline, queue as a ready bug, or shape into multi-story work.
+Isolate bug root causes in an ephemeral diagnostic wisp before deciding whether to fix inline, promote to backlog, or shape now.
 
 ## Workflow
 
@@ -29,6 +29,6 @@ Isolate bug root causes in an ephemeral diagnostic wisp before deciding whether 
      ```
 4. **Resolution Exit (Ask User Once)**:
    - **Fix inline now**: Implement the minimal root-cause fix and regression test. Commit via `/commit-tools:commit` (fallback if unavailable: run `git commit` with the root-cause `why` context; never include `bd-xxx` issue IDs in git commit messages). Close the wisp via `bd close <wisp-id> --reason "Fixed: <root-cause>"` (or `bd mol squash <wisp-id> --summary "Fixed: <root-cause>"` if child wisps exist).
-   - **Promote to ready bug**: Run `bd promote <wisp-id> --reason "Root cause isolated"` and `bd set-state <wisp-id> status=ready` for later `/craft:build <wisp-id>`.
-   - **Promote & shape**: Run `bd promote <wisp-id> --reason "Multi-story fix"` and hand off to `/craft:shape <wisp-id>`.
+   - **Promote to backlog**: Run `bd promote <wisp-id> --reason "Root cause isolated"` and `bd set-state <wisp-id> status=backlog` (run `/craft:shape <wisp-id>` before `/craft:build`).
+   - **Promote & shape now**: Run `bd promote <wisp-id> --reason "Root cause isolated — shaping"` and hand off to `/craft:shape <wisp-id>`.
    - **Discard (false alarm)**: Run `bd mol burn <wisp-id> --force`.
