@@ -46,14 +46,14 @@ Modified, added, deleted, or dirty rule/config files automatically trigger `gate
 
 See `docs/command-skill-map.md` for full invocation forms across harnesses.
 
-| Harness | Skill entry form (`check` / hidden `setup`) | Agent dispatch |
+| Harness | Skill entry form (`check` / hidden `setup`, `learn`) | Agent dispatch |
 |---|---|---|
-| Claude Code | `/<plugin>:<skill>` (both) | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
-| Antigravity | `/<plugin>:<skill>` (both) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
-| OpenCode | `/<plugin>-<skill>` (both; `setup` sets `autoinvoke: false`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
-| omp | `/<plugin>:<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
-| Codex | `$<plugin>:<skill>` (both; `setup` hidden via `agents/openai.yaml`) | Generic fresh-context subagents (if available) or sequential inline lenses |
-| Pi | `/<plugin>-<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`) | Sequential inline lenses (`references/inline-fallback.md`) |
+| Claude Code | `/<plugin>:<skill>` (all) | Parallel native subagents (`gate:<role>`) with write-tool denial and dynamic higher-tier model escalation |
+| Antigravity | `/<plugin>:<skill>` (all) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| OpenCode | `/<plugin>-<skill>` (all; `setup` and `learn` set `autoinvoke: false`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| omp | `/<plugin>:<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`, `learn`) | Parallel native subagents (`gate-<role>`) with prompt-enforced read-only + workspace integrity check |
+| Codex | `$<plugin>:<skill>` (all; `setup` and `learn` hidden via `agents/openai.yaml`) | Generic fresh-context subagents (if available) or sequential inline lenses |
+| Pi | `/<plugin>-<skill>` (`check`) / `/skill:<plugin>-<skill>` (`setup`, `learn`) | Sequential inline lenses (`references/inline-fallback.md`) |
 | Agent Plugins | Portable skills | Generic subagents (if supported by host) or sequential inline lenses |
 
 ## Relationship to Sibling Plugins

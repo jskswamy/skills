@@ -1,6 +1,6 @@
 # Gate Configuration and Rule Loading
 
-Read this reference before Step 2 whenever `.greptile/**`, `greptile.json`, `.gate.md`, or `--config <path>` exists on disk **or** appears in `changed_files` (including `D` deletions) / `git status --porcelain -uall`.
+Read this reference before Step 2 whenever `.greptile/**`, `greptile.json`, `.gate.md`, `--config <path>`, `--spec <path>`, or a diff-modified spec/ADR file exists on disk **or** appears in `changed_files` (including `D` deletions) / `git status --porcelain -uall`.
 
 ## File Containment and Validation (All Repo Rule Files)
 

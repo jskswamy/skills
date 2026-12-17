@@ -40,7 +40,7 @@ When `index_freshness` is `fresh`, use `detect_changes`, `trace_path`, and `sear
 
 ## Output Format (Required)
 
-Emit **both** required sections below verbatim (plus `### Spec & Invariant Check` when `spec_context` or `## Invariants` is provided). Every finding must cite a verified location and a concrete failure scenario ("Input/state X at `file:line` leads to wrong outcome Y"). Drop speculative worries.
+Emit **both** required sections below verbatim (plus `### Spec & Invariant Check` when `spec_context`, `## Invariants`, or `## Learned Invariants` is provided). Every finding must cite a verified location and a concrete failure scenario ("Input/state X at `file:line` leads to wrong outcome Y"). Drop speculative worries.
 
 ```markdown
 ### Callers & Callees Checked

@@ -37,7 +37,7 @@ Set `codebase_transport` to `mcp`, `cli`, or `none` (fall back to `rg`/`Read`). 
 2. On unborn `HEAD` (`git rev-parse --verify HEAD` fails), review `git diff --cached` + untracked non-ignored files.
 3. Resolve scope: `--staged` (`git diff --cached`; warn if dirty); `--working` (`git diff HEAD` + untracked); `--base <ref>` (`git diff <ref>...HEAD`, warn if dirty); default (`@{u}` -> `origin/HEAD` -> `origin/main` -> `main` -> `master`; commits ahead -> `<base>...HEAD`; no base -> ask; 0 unpushed -> `git diff HEAD` + untracked).
 4. Build `changed_files` from `git -c core.quotepath=false diff --name-status ...` + untracked (working modes). Never drop tracked source files. Exclude untracked binaries, `> 100 KB`, and secret files (`.env*`, `*.pem`, `*.key`, `id_rsa*`, `*credentials*.json`, `*secret*.{yaml,yml}`) with a warning; for tracked/staged/committed secret data files, omit raw contents, keep metadata for `gate:threat-modeler`, and emit `Must fix`. Exit `"Nothing to review"` if empty.
-5. Capture `dirty_files` via `git status --porcelain -uall`. If `.greptile/**`, `greptile.json`, `.gate.md`, `--config <path>`, or `--spec <path>` exists on disk or appears in `changed_files` (including `D` deletions) / `dirty_files`, read `references/config-and-rules.md` before Step 2. Otherwise proceed zero-config.
+5. Capture `dirty_files` via `git status --porcelain -uall`. If `.greptile/**`, `greptile.json`, `.gate.md`, `--config <path>`, `--spec <path>`, or a diff-modified spec/ADR file (`docs/specs/**`, `docs/adr/**`, `*spec*.md`, `*ADR*.md`) exists on disk or appears in `changed_files` (including `D` deletions) / `dirty_files`, read `references/config-and-rules.md` before Step 2. Otherwise proceed zero-config.
 
 ### Step 2: Phase 0 Deterministic Checks (Fail Fast)
 
@@ -46,7 +46,7 @@ Skip only if `--skip-local-checks`. Snapshot `HEAD` (`UNBORN`), `git status --po
 1. **Pre-commit** (`.pre-commit-config.yaml` + `pre-commit` on `PATH`): `--staged` -> `pre-commit run`; commit -> `--from-ref <base> --to-ref HEAD`; working -> `--files` on `--diff-filter=ACMR` + untracked (skip if empty).
 2. **Tests:** Baseline `.gate.md`/`--config` `## Verification Commands`, else first match (`go.mod` -> `go test ./...`, `package.json` -> `npm test`, `Cargo.toml` -> `cargo test`, `pyproject.toml` -> `pytest`). No release/deploy/watch/DB-reset; 5m timeout.
 3. **Untrusted-source guard:** If any command source (`.gate.md`, normalized `--config`, `.pre-commit-config.yaml`, `Makefile`, `package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`) is in the union of `changed_files` and `dirty_files` (or external `--config` has commands), ask to confirm before executing (declined -> skip with cap `<= 4`, or abort).
-4. Run `references/phase0-hardening.md` (touched-package amplification, fuzz smoke, cross-OS compile, budgets). Stop on failure or workspace mutation.
+4. Run `references/phase0-hardening.md` (touched-package amplification, fuzz smoke, cross-OS compile, budgets). Stop on test/lint/fuzz/compile failure, `hard:` budget breach, or workspace mutation; carry non-hard `## Budgets` `Should fix` findings into Step 6.
 
 ### Step 3: Codebase Index and Impact Closure
 

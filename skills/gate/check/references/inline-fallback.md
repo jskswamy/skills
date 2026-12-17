@@ -31,7 +31,7 @@ Required output sections:
 
 ## Lens 2: Logic Reviewer (`logic-reviewer`)
 
-Trace all callers and callees outside the diff using `impact_closure` plus `detect_changes`/`trace_path`/`search_graph` (verified with `Read`/`rg`), boundary/empty/null/unicode/overflow edge cases, **parser-vs-decoder equivalence**, **temporal transition safety (`N-1 -> N -> N-1`)** (schema/config/cache migration, rollback, hot-restart/IPC wire and CLI compatibility), concurrency/cancellation races, and missing tests on risky branches. When `spec_context` or `## Invariants` is provided, also emit `### Spec & Invariant Check` flagging dropped requirements or violated invariants. Respect `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
+Trace all callers and callees outside the diff using `impact_closure` plus `detect_changes`/`trace_path`/`search_graph` (verified with `Read`/`rg`), boundary/empty/null/unicode/overflow edge cases, **parser-vs-decoder equivalence**, **temporal transition safety (`N-1 -> N -> N-1`)** (schema/config/cache migration, rollback, hot-restart/IPC wire and CLI compatibility), concurrency/cancellation races, and missing tests on risky branches. When `spec_context`, `## Invariants`, or `## Learned Invariants` is provided, also emit `### Spec & Invariant Check` flagging dropped requirements or violated invariants. Respect `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
 
 Required output sections: `### Callers & Callees Checked` and `### Findings` (`None.` or numbered list).
 

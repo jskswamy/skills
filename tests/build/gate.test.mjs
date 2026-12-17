@@ -60,11 +60,17 @@ test("gate:check enforces zero-config, diff-scope, Phase 0, and security invaria
   assert.match(bundle, /<repo-rules-<nonce>>/);
   assert.match(bundle, /threat-modeler.*auto.*always/i);
 
-  // Inline fallback parity: CLI stdin protocol and shortcut carve-out
+  // Inline fallback parity: CLI stdin protocol, shortcut carve-out, and v2 checks
   const fallback = await readFile("skills/gate/check/references/inline-fallback.md", "utf8");
   assert.match(fallback, /codebase-memory-mcp cli --json <tool>.*stdin/i);
   assert.match(fallback, /isError[\s\S]*content\[\]/);
   assert.match(fallback, /Lens 3:[\s\S]*\/\/ shortcut:/);
+  assert.match(fallback, /pre-validator vs decoder equivalence/i);
+  assert.match(fallback, /<<:/);
+  assert.match(fallback, /### Spec & Invariant Check/);
+  assert.match(fallback, /N-1 -> N -> N-1/);
+  assert.match(fallback, /sibling parity/i);
+  assert.match(fallback, /assertion strength/i);
 
   // Coupled confidence score and strict 5-step Verdict partition
   assert.match(bundle, /unique_blockers/);
@@ -128,7 +134,12 @@ test("gate:learn enforces hidden frontmatter, regression-test-first tiering, and
 
   assert.match(skill, /^disable-model-invocation:\s*true$/m);
   assert.match(skill, /--pr <num>/);
+  assert.match(skill, /\^\[1-9\]\[0-9\]\*\$/);
+  assert.match(skill, /--method GET/);
+  assert.match(skill, /untrusted data/i);
+  assert.match(skill, /<\/repo-rules/);
   assert.match(skill, /--file <path>/);
+  assert.match(skill, /16 KB/);
   assert.match(skill, /Tier A.*Regression/i);
   assert.match(skill, /## Learned Invariants/);
   assert.match(skill, /<= 25/);
@@ -192,6 +203,7 @@ test("gate builds cleanly across all ADAPTERS: agent rewrites, hidden setup, Cod
       }
       const learnText = await readFile(join(outRoot, `dist/${harness}/plugins/gate/skills/learn/SKILL.md`), "utf8");
       assert.match(learnText, /gate-threat-modeler/, `${harness}/learn`);
+      assert.doesNotMatch(learnText, /gate:(?:threat-modeler|logic-reviewer|hygiene-reviewer|doc-auditor)/, `${harness}/learn`);
     }
 
     // Hidden gate:setup and gate:learn across harnesses

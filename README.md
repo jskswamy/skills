@@ -59,6 +59,7 @@ that harness's install tree under `dist/`. Only a release writes `dist/`, so
 | Initialize a Nix dev environment | `devenv:manage` |
 | Vet local changes for security, logic, hygiene, and doc sync before pushing | `gate:check` |
 | Scaffold optional `.gate.md` or `.greptile/` review rules and custom reviewers | `gate:setup` |
+| Promote an escaped CI or PR defect into a test or `.gate.md` Learned Invariant | `gate:learn` |
 | Plan a day, week, month, quarter, or year against calendar capacity | `cadence:plan` |
 | Wrap up a period, sweep meeting notes, and graduate Things 3 Inbox items | `cadence:review` |
 | Configure cadence contexts, spaces, calendar, and read-only connectors | `cadence:setup` |
