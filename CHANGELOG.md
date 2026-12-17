@@ -2,6 +2,27 @@
 
 All notable changes to this skills/plugins collection will be documented in this file.
 
+## [3.9.3] - 2026-12-17
+
+### Fixed
+
+- Fix craft shape skill handoffs and debug routing
+
+EGM skills and the grill-me wrapper set disable-model-invocation, so
+craft shape could neither see EGM in the skill listing nor invoke
+/egm-review or /grill-me directly, while superpowers brainstorming
+handed off to writing-plans instead of returning a spec for review.
+
+- Always offer EGM in craft shape ideation and ask the user to run
+  /egm:egm-brainstorm, /egm:egm-draft (skipping detailed task
+  planning), and /egm:egm-review rather than inlining them.
+- Invoke mattpocock-skills:grilling and ponytail:ponytail-review
+  directly by their qualified names, and override superpowers
+  brainstorming to stop after spec approval so JIT planning stays in
+  craft build.
+- Route deferred bugs from craft debug to backlog for shaping instead
+  of marking unshaped bugs ready, matching the craft build spec gate.
+- Add grounding regression tests and update the Claude build snapshot.
 ## [3.9.2] - 2026-12-16
 
 ### Added
@@ -26,6 +47,9 @@ Replace flake.nix and flake.lock with devenv.nix, devenv.yaml, and
 devenv.lock (with git-hooks.nix following nixpkgs), carrying over all
 existing packages and pre-commit/pre-push hooks while adding nodejs
 and a pinned promptfoo 0.127.0 wrapper with telemetry disabled. by @jskswamy
+- Update CHANGELOG for v3.9.2
+
+Document all changes included in the v3.9.2 release. by @jskswamy
 
 ### Fixed
 
@@ -60,7 +84,12 @@ offers to fix or park non-blocking notes. If the gate plugin is not
 installed, the check is skipped with a brief note.
 
 Update plugin READMEs, contract tests, and the build output snapshot
-to reflect the new workflow.
+to reflect the new workflow. by @jskswamy
+- Release v3.9.2
+
+Bump plugin versions: craft 3.2.2 -> 3.2.3, gate 1.0.0 -> 1.0.1.
+Write every harness's output via npm run build:release and refresh
+the build output snapshot. by @jskswamy
 ## [3.9.1] - 2026-12-08
 
 ### Added
@@ -4957,6 +4986,7 @@ as a dependency.
 ### Removed
 
 - Remove welcome message from shell hook by @jskswamy
+[3.9.3]: https://github.com/jskswamy/skills/compare/v3.9.2..v3.9.3
 [3.9.2]: https://github.com/jskswamy/skills/compare/v3.9.1..v3.9.2
 [3.9.1]: https://github.com/jskswamy/skills/compare/v3.9.0..v3.9.1
 [3.9.0]: https://github.com/jskswamy/skills/compare/v3.8.0..v3.9.0
