@@ -12,18 +12,30 @@
       "description": "Use when scaffolding or updating optional repo-local gate rules (\"gate setup\", \"configure gate\", \"create .gate.md\", \"add custom gate reviewer\"); interviews for verification commands, trust boundaries, doc-sync pairs, and optional custom reviewers.",
       "path": "skills/setup/SKILL.md",
       "autoinvoke": false
+    },
+    {
+      "id": "gate-learn",
+      "name": "gate-learn",
+      "description": "Use when capturing an escaped defect from CI, PR review, or production into deterministic local gate memory (\"gate learn\", \"record gate lesson\", \"add learned invariant\"); recommends a regression test first and appends a concise invariant to .gate.md.",
+      "path": "skills/learn/SKILL.md",
+      "autoinvoke": false
     }
   ],
   "commands": [
     {
       "name": "gate-check",
-      "description": "Local pre-push quality and security gate. [--base <ref>] [--staged|--working] [--model <name>] [--config <path>]",
+      "description": "Local pre-push quality and security gate. [--base <ref>] [--staged|--working] [--spec <path>] [--config <path>]",
       "path": "runtime/opencode/commands/gate-check.md"
     },
     {
       "name": "gate-setup",
       "description": "Scaffold optional repo-local gate rules (.gate.md or .greptile/). [--format gate|greptile]",
       "path": "runtime/opencode/commands/gate-setup.md"
+    },
+    {
+      "name": "gate-learn",
+      "description": "Promote an escaped defect into a test or .gate.md Learned Invariant. [--pr <num>] [--file <path>]",
+      "path": "runtime/opencode/commands/gate-learn.md"
     }
   ],
   "agents": [

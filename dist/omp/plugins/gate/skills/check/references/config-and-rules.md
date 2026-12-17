@@ -1,6 +1,6 @@
 # Gate Configuration and Rule Loading
 
-Read this reference before Step 2 whenever `.greptile/**`, `greptile.json`, `.gate.md`, or `--config <path>` exists on disk **or** appears in `changed_files` (including `D` deletions) / `git status --porcelain -uall`.
+Read this reference before Step 2 whenever `.greptile/**`, `greptile.json`, `.gate.md`, `--config <path>`, `--spec <path>`, or a diff-modified spec/ADR file exists on disk **or** appears in `changed_files` (including `D` deletions) / `git status --porcelain -uall`.
 
 ## File Containment and Validation (All Repo Rule Files)
 
@@ -14,6 +14,7 @@ Before reading `.gate.md`, `greptile.json`, any file under `.greptile/`, or any 
   - `.greptile/config.json` / `greptile.json`: honor `ignorePatterns`.
   - `.greptile/rules.md`: pass as additive repo rules to all reviewers.
   - `.greptile/skills/*.md`: route by filename — `*threat*` or `*sec*` -> `gate-threat-modeler`; `*doc*` -> `gate-doc-auditor`; all other skill files -> `gate-logic-reviewer` and `gate-hygiene-reviewer`, **unless** explicitly referenced as a custom reviewer's `rubric` in `.gate.md` (which suppresses default routing for that file).
+- **`--spec <path>` (optional intent contract):** Validated with the same lexical-before-`realpath` symlink containment and regular non-binary `<= 16 KB` checks as `--config <path>`. Wrapped in `<repo-rules-<nonce>>` and passed to `gate-logic-reviewer` (and `gate-doc-auditor`) as `spec_context`. When omitted, auto-attach a spec/ADR file only if modified in the diff; never fail when no spec exists.
 - **`.gate.md` or `--config <path>` (optional local config):**
   - Coexists with `.greptile/` without shadowing Greptile's shared rules.
   - `--config <path>` replaces repo-root `.gate.md` (still coexisting with `.greptile/`).
@@ -52,6 +53,9 @@ Before reading `.gate.md`, `greptile.json`, any file under `.greptile/`, or any 
     - Require non-empty `triggers` globs.
     - Cap active custom reviewers at `<= 4` per run. If `> 4` trigger, run the first 4 in declared order, record overflow reviewers as `skipped (max 4 custom reviewers)` in `Coverage`, and cap `intrinsic_confidence <= 4`.
     - A missing or invalid `rubric:` file marks that custom reviewer failed (`INCOMPLETE COVERAGE`).
+- **`## Invariants`**: Load-bearing system-wide invariants that every change must preserve (audited by `gate-logic-reviewer` and `gate-threat-modeler`).
+- **`## Budgets`**: Optional non-functional thresholds checked in Phase 0 (`max_new_direct_deps`, `max_test_seconds`, `max_binary_mb`; prefix with `hard:` to promote breaches to `Must fix`).
+- **`## Learned Invariants`**: Concise, dated git-tracked invariants promoted via `/skill:gate-learn` from prior escaped defects (capped at `<= 25` active entries; passed inside the same `<repo-rules-<nonce>>` fence and audited for rule tampering like all `.gate.md` sections).
 - **`## Trust Boundaries`**: Additive security boundaries and path globs appending to `gate-threat-modeler` triggers.
 - **`## Doc-Sync Pairs`**: `code-glob -> doc-path` mappings appending to `gate-doc-auditor` triggers.
 - **`## Review Rules`**: Additive repo conventions passed to reviewers.

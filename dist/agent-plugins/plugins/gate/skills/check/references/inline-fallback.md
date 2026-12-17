@@ -18,7 +18,7 @@ Use this reference in **Tier 2** (generic fresh-context subagents on harnesses w
 
 ## Lens 1: Threat Modeler (`threat-modeler`)
 
-Audit untrusted inputs to dangerous sinks (command/path/symlink/SQL/template/deserialization/SSRF/prompt injection), authn/authz/sandbox boundaries, secret exposure, and CI/hook/rule tampering.
+Audit untrusted inputs to dangerous sinks (command/path/symlink/SQL/template/deserialization/SSRF/prompt injection), authn/authz/sandbox boundaries, secret exposure, and CI/hook/rule tampering. Explicitly verify: (a) **pre-validator vs decoder equivalence** (custom `Unmarshal*`/AST pre-checks handle YAML `<<:` merge keys, anchors/aliases, duplicate keys, and unknown fields identically to the decoder), (b) **sibling & cross-platform parity** across `impact_closure` entries, and (c) **transition/downgrade security** (retired security keys fail closed, no partial-upgrade exposure).
 
 Required output sections:
 - `## Threat-Model Sweep`
@@ -31,19 +31,19 @@ Required output sections:
 
 ## Lens 2: Logic Reviewer (`logic-reviewer`)
 
-Trace callers and callees outside the diff (`detect_changes` when `index_freshness == fresh`, `trace_path`, `search_graph`, verified with `Read`/`rg`), boundary/empty/null/unicode/overflow edge cases, error handling and retry/restart persistence, concurrency races, and missing tests on risky branches. Respect `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
+Trace all callers and callees outside the diff using `impact_closure` plus `detect_changes`/`trace_path`/`search_graph` (verified with `Read`/`rg`), boundary/empty/null/unicode/overflow edge cases, **parser-vs-decoder equivalence**, **temporal transition safety (`N-1 -> N -> N-1`)** (schema/config/cache migration, rollback, hot-restart/IPC wire and CLI compatibility), concurrency/cancellation races, and missing tests on risky branches. When `spec_context`, `## Invariants`, or `## Learned Invariants` is provided, also emit `### Spec & Invariant Check` flagging dropped requirements or violated invariants. Respect `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
 
 Required output sections: `### Callers & Callees Checked` and `### Findings` (`None.` or numbered list).
 
 ## Lens 3: Hygiene Reviewer (`hygiene-reviewer`)
 
-Language-agnostic operational hygiene: dead/orphaned code, missed internal helper reuse (confirmed by `path:line`), split-brain / DRY violations, resource/lifecycle leaks (unclosed handles, leaked temp files on error paths, unmanaged workers/timers), and flaky test patterns (fixed sleeps instead of synchronization, wall-clock/network assumptions, shared mutable temp paths). Skip formatting/linter nits covered by Phase 0. Honor explicit `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
+Language-agnostic operational hygiene: dead/orphaned code, missed internal helper reuse (confirmed by `path:line`), split-brain / DRY violations, **sibling parity sweep** across `impact_closure` (matching trim/abs/control-char/error checks across sibling readers and platform pairs), resource/lifecycle leaks (unclosed handles, leaked temp files on error paths, unmanaged workers/timers), **assertion strength** on new tests (verify tests assert the guarded failure mode, not just happy-path execution), and flaky test patterns (fixed sleeps instead of synchronization, wall-clock/network assumptions, shared mutable temp paths). Skip formatting/linter nits covered by Phase 0. Honor explicit `// shortcut:` / `# shortcut:` comments unless load or security crosses their stated limit.
 
 Required output sections: `### Findings` (`None.` or numbered list).
 
 ## Lens 4: Doc Auditor (`doc-auditor`)
 
-Compare modified CLI flags, config/data schemas, public APIs, project manifests, and architecture behavior against `README.md`, `DESIGN.md`, `docs/**`, schema files, and configured doc-sync pairs. Classify each item as `OK`, `MISSING`, `WRONG`, `STALE`, or `MISLEADING`.
+Compare modified CLI flags, config/data schemas, public APIs, project manifests, breaking-change/migration notes (for one-way doors and retired flags/schemas), and architecture behavior against `README.md`, `DESIGN.md`, `docs/**`, release notes, schema files, and configured doc-sync pairs. Classify each item as `OK`, `MISSING`, `WRONG`, `STALE`, or `MISLEADING`.
 
 Required output sections:
 - `### Doc-Sync Audit` (`| Code Change (file:line) | Doc / Schema Target | Status (OK|MISSING|WRONG|STALE|MISLEADING) | Evidence |`)

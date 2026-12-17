@@ -32,8 +32,8 @@ Optional interactive scaffolder for repo-local `/gate:check` configuration. `/ga
 
 Pre-populate every question with detected repo defaults and let the user skip any item:
 
-1. **Verification commands:** Deterministic Phase 0 build/lint/test commands to run before reviewers (or leave empty to keep auto-detected defaults).
-2. **Trust boundaries:** External inputs, auth/secrets, exec/sandbox, network/SSRF, or filesystem boundaries requiring threat modeling.
+1. **Verification commands & budgets:** Deterministic Phase 0 build/lint/test commands to run before reviewers (or leave empty to keep auto-detected defaults), plus optional `## Budgets` thresholds (`max_new_direct_deps`, `max_test_seconds`, `max_binary_mb`).
+2. **Trust boundaries & invariants:** External inputs, auth/secrets, exec/sandbox, network/SSRF, or filesystem boundaries requiring threat modeling, plus optional load-bearing `## Invariants` and `## Learned Invariants` placeholder.
 3. **Doc-sync pairs:** `code-glob -> doc-path` mappings that should trigger `gate-doc-auditor`.
 4. **Reviewers and custom additional reviewers:**
    - Override built-in reviewer modes/triggers (`threat-modeler` supports `auto | always`, never `off`; `logic-reviewer`, `hygiene-reviewer`, `doc-auditor` support `auto | always | off`; custom `triggers` append to defaults).
@@ -43,4 +43,4 @@ Pre-populate every question with detected repo defaults and let the user skip an
 
 1. Read `references/templates.md` and render only the sections the user selected.
 2. If any target file already exists, **never overwrite existing custom rules silently**: show a concise diff of the proposed additions/changes and ask for confirmation before writing.
-3. Print a concise summary of created/updated files and remind the user to run `/gate:check` to test the configuration.
+3. Print a concise summary of created/updated files and remind the user to run `/gate:check` to test the configuration (and `/gate:learn` later to promote escaped defects into tests or `## Learned Invariants`).

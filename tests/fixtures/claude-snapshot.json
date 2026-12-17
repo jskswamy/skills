@@ -1,5 +1,5 @@
 {
-  ".claude-plugin/marketplace.json": "d2dab9745833d8f94490232dc6cd45c132ecb99904b4d212bf0a5726558cff16",
+  ".claude-plugin/marketplace.json": "974b0c8e0daac81171900e471f2829cd736de7e8752b32d4e7eda5de4a60005d",
   "dist/claude-code/plugins/bivouac/.claude-plugin/plugin.json": "f5ffa36acfa129f14b612b0e3c0b25bc0275ad09529ff358d260042655a5e6b8",
   "dist/claude-code/plugins/bivouac/README.md": "c8a378511baaf9eb190f4e7b6e4a1f13befe31edfc1c257865125a98750143f0",
   "dist/claude-code/plugins/bivouac/skills/session/SKILL.md": "74483d0627fc9f7abc11e6d91ef2520965e9a6dfa3cd2ab657e907c9beacd142",
@@ -173,7 +173,7 @@
   "dist/claude-code/plugins/devenv/skills/manage/references/output-instructions.md": "8b4b695929160df02ff671e78df81bfd34e58975a2a4d3de84c24cc905ac2ad3",
   "dist/claude-code/plugins/devenv/skills/manage/references/shell-welcome.md": "1abbd16fe39b00c0c7ba07817ce20fd787fd90e9cf83fe422c39f90fc1c0f363",
   "dist/claude-code/plugins/devenv/skills/manage/references/stack-detection.md": "92f8685f05327ee19c51534aec06471bf715fd4eaf7ae2c2601cb383a527d526",
-  "dist/claude-code/plugins/gate/.claude-plugin/plugin.json": "f02b08e4780c25b8a041b9700639103a00dd57e0b8920cdf974336c80be3df7e",
+  "dist/claude-code/plugins/gate/.claude-plugin/plugin.json": "d061bea22c60c2a52de9aa4ec41493b429b1c6efd8293ce5eee1cc2a31f06a72",
   "dist/claude-code/plugins/gate/README.md": "a181e21cab06bbfb3bba9194325c246ec7724bcff35e8deb3a2c70d737a8dbce",
   "dist/claude-code/plugins/gate/agents/doc-auditor.md": "dfd5fb88afc77aa90410c0aa370ba377a632fcc17727d9e4eba9a435245d38fc",
   "dist/claude-code/plugins/gate/agents/hygiene-reviewer.md": "df42b3f0fb3d78d7ff953c6b32e5f1ba0755d5e47a9bf90e204586352a850cc8",

@@ -38,6 +38,16 @@ Use these templates when scaffolding `.gate.md` or `.greptile/` files during `/g
 - Untrusted config/input parsers (`internal/config/**`, `pkg/parse/**`)
 - Shell/exec and filesystem path helpers (`internal/exec/**`)
 
+## Invariants
+- All external path/env inputs fail closed when unset, relative, or containing control characters.
+
+## Budgets
+- `max_new_direct_deps: 0`
+- `max_test_seconds: 120`
+
+## Learned Invariants
+<!-- Managed via /gate:learn (<= 25 active entries; promote durable rules into tests) -->
+
 ## Doc-Sync Pairs
 - `cmd/**` -> `README.md`
 - `schemas/**` -> `docs/config.md`
